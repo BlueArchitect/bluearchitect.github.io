@@ -182,22 +182,64 @@
         0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
-.navbar-autohide .navbar-slide {
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+.main-panel-without-banner {
+    top: 5.5rem;
 }
 
-@media (hover: hover) and (pointer: fine) {
+.navbar-reveal-zone {
+    display: none;
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+    .main-panel-without-banner {
+        top: 1.5rem;
+    }
+
+    .navbar-reveal-zone {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 1rem;
+        pointer-events: auto;
+    }
+
+    .navbar-reveal-zone::after {
+        content: "";
+        width: 2rem;
+        height: 0.1875rem;
+        border-radius: 9999px;
+        background: color-mix(in oklch, var(--primary) 55%, var(--page-bg));
+    }
+
     .navbar-autohide .navbar-slide {
-        transform: translateY(calc(-100% + 10px));
-        opacity: 0.1;
+        transform: translateY(-100%);
+        opacity: 0;
         pointer-events: none;
     }
 
-    .navbar-autohide:hover .navbar-slide,
-    .navbar-autohide:focus-within .navbar-slide,
-    .navbar-autohide.navbar-pinned .navbar-slide {
-        transform: translateY(0);
-        opacity: 1;
-        pointer-events: auto;
+    .navbar-autohide:is(
+        :hover,
+        :focus-within,
+        :has(:is(#display-setting, #nav-menu-panel, #search-panel):not(.float-panel-closed))
+    ) {
+        .navbar-slide {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .navbar-reveal-zone::after {
+            opacity: 0;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .navbar-autohide .navbar-slide {
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+
+    .navbar-reveal-zone::after {
+        transition: opacity 0.18s ease;
     }
 }

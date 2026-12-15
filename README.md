@@ -1,99 +1,144 @@
-# 🍥Fuwari  
-![Node.js >= 20](https://img.shields.io/badge/node.js-%3E%3D20-brightgreen) 
-![pnpm >= 9](https://img.shields.io/badge/pnpm-%3E%3D9-blue) 
-[![DeepWiki](https://img.shields.io/badge/DeepWiki-saicaca%2Ffuwari-blue.svg?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAyCAYAAAAnWDnqAAAAAXNSR0IArs4c6QAAA05JREFUaEPtmUtyEzEQhtWTQyQLHNak2AB7ZnyXZMEjXMGeK/AIi+QuHrMnbChYY7MIh8g01fJoopFb0uhhEqqcbWTp06/uv1saEDv4O3n3dV60RfP947Mm9/SQc0ICFQgzfc4CYZoTPAswgSJCCUJUnAAoRHOAUOcATwbmVLWdGoH//PB8mnKqScAhsD0kYP3j/Yt5LPQe2KvcXmGvRHcDnpxfL2zOYJ1mFwrryWTz0advv1Ut4CJgf5uhDuDj5eUcAUoahrdY/56ebRWeraTjMt/00Sh3UDtjgHtQNHwcRGOC98BJEAEymycmYcWwOprTgcB6VZ5JK5TAJ+fXGLBm3FDAmn6oPPjR4rKCAoJCal2eAiQp2x0vxTPB3ALO2CRkwmDy5WohzBDwSEFKRwPbknEggCPB/imwrycgxX2NzoMCHhPkDwqYMr9tRcP5qNrMZHkVnOjRMWwLCcr8ohBVb1OMjxLwGCvjTikrsBOiA6fNyCrm8V1rP93iVPpwaE+gO0SsWmPiXB+jikdf6SizrT5qKasx5j8ABbHpFTx+vFXp9EnYQmLx02h1QTTrl6eDqxLnGjporxl3NL3agEvXdT0WmEost648sQOYAeJS9Q7bfUVoMGnjo4AZdUMQku50McDcMWcBPvr0SzbTAFDfvJqwLzgxwATnCgnp4wDl6Aa+Ax283gghmj+vj7feE2KBBRMW3FzOpLOADl0Isb5587h/U4gGvkt5v60Z1VLG8BhYjbzRwyQZemwAd6cCR5/XFWLYZRIMpX39AR0tjaGGiGzLVyhse5C9RKC6ai42ppWPKiBagOvaYk8lO7DajerabOZP46Lby5wKjw1HCRx7p9sVMOWGzb/vA1hwiWc6jm3MvQDTogQkiqIhJV0nBQBTU+3okKCFDy9WwferkHjtxib7t3xIUQtHxnIwtx4mpg26/HfwVNVDb4oI9RHmx5WGelRVlrtiw43zboCLaxv46AZeB3IlTkwouebTr1y2NjSpHz68WNFjHvupy3q8TFn3Hos2IAk4Ju5dCo8B3wP7VPr/FGaKiG+T+v+TQqIrOqMTL1VdWV1DdmcbO8KXBz6esmYWYKPwDL5b5FA1a0hwapHiom0r/cKaoqr+27/XcrS5UwSMbQAAAABJRU5ErkJggg==)](https://deepwiki.com/saicaca/fuwari)
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fsaicaca%2Ffuwari.svg?type=shield&issueType=license)](https://app.fossa.com/projects/git%2Bgithub.com%2Fsaicaca%2Ffuwari?ref=badge_shield&issueType=license)
+# BlueArchitect 블로그 — 게시글 작성법
 
-A static blog template built with [Astro](https://astro.build).
+[블로그 홈](https://bluearchitect.github.io/) · [GitHub 프로필](https://github.com/BlueArchitect)
 
-[**🖥️ Live Demo (Vercel)**](https://fuwari.vercel.app)
+게시글은 [`src/content/posts/`](./src/content/posts/) 아래의 Markdown 파일입니다. 이 README는 저장소 문서이며 블로그 글로 발행되지 않습니다.
 
-![Preview Image](https://raw.githubusercontent.com/saicaca/resource/main/fuwari/home.png)
+## 새 글 만들기
 
-🌏 README in
-[**中文**](https://github.com/saicaca/fuwari/blob/main/docs/README.zh-CN.md) /
-[**日本語**](https://github.com/saicaca/fuwari/blob/main/docs/README.ja.md) /
-[**한국어**](https://github.com/saicaca/fuwari/blob/main/docs/README.ko.md) /
-[**Español**](https://github.com/saicaca/fuwari/blob/main/docs/README.es.md) /
-[**ไทย**](https://github.com/saicaca/fuwari/blob/main/docs/README.th.md) /
-[**Tiếng Việt**](https://github.com/saicaca/fuwari/blob/main/docs/README.vi.md) /
-[**Bahasa Indonesia**](https://github.com/saicaca/fuwari/blob/main/docs/README.id.md) (Provided by the community and may not always be up-to-date)
+1. 저장소 루트에서 `pnpm install`로 의존성을 설치합니다. [`package.json`](./package.json)의 `packageManager`에 지정된 pnpm 버전을 사용합니다.
+2. `pnpm new-post my-first-post`를 실행하거나 `src/content/posts/my-first-post.md`를 직접 만듭니다. 생성 스크립트는 기본값을 `draft: false`로 넣으므로 작성 중인 글은 `true`로 바꿉니다.
+3. 파일 맨 위에 아래처럼 YAML 메타데이터(frontmatter)를 적고, 닫는 `---` 아래에 Markdown 본문을 작성합니다. 글 제목은 테마가 표시하므로 본문 소제목은 `##`부터 사용합니다.
 
-## ✨ Features
-
-- [x] Built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com)
-- [x] Smooth animations and page transitions
-- [x] Light / dark mode
-- [x] Customizable theme colors & banner
-- [x] Responsive design
-- [x] Search functionality with [Pagefind](https://pagefind.app/)
-- [x] [Markdown extended features](https://github.com/saicaca/fuwari?tab=readme-ov-file#-markdown-extended-syntax)
-- [x] Table of contents
-- [x] RSS feed
-
-## 🚀 Getting Started
-
-1. Create your blog repository:
-    - [Generate a new repository](https://github.com/saicaca/fuwari/generate) from this template or fork this repository.
-    - Or run one of the following commands:
-       ```sh
-       npm create fuwari@latest
-       yarn create fuwari
-       pnpm create fuwari@latest
-       bun create fuwari@latest
-       deno run -A npm:create-fuwari@latest
-       ```
-2. To edit your blog locally, clone your repository, run `pnpm install` to install dependencies.
-    - Install [pnpm](https://pnpm.io) `npm install -g pnpm` if you haven't.
-3. Edit the config file `src/config.ts` to customize your blog.
-4. Run `pnpm new-post <filename>` to create a new post and edit it in `src/content/posts/`.
-5. Deploy your blog to Vercel, Netlify, GitHub Pages, etc. following [the guides](https://docs.astro.build/en/guides/deploy/). You need to edit the site configuration in `astro.config.mjs` before deployment.
-
-## 📝 Frontmatter of Posts
-
-```yaml
+```markdown
 ---
-title: My First Blog Post
-published: 2023-09-09
-description: This is the first post of my new Astro blog.
-image: ./cover.jpg
-tags: [Foo, Bar]
-category: Front-end
-draft: false
-lang: jp      # Set only if the post's language differs from the site's language in `config.ts`
+title: "첫 번째 게시글"
+published: 2026-12-15
+description: "이 글에서 다루는 내용을 한 문장으로 설명합니다."
+tags: ["기록"]
+category: "블로그"
+draft: true
+lang: "ko"
 ---
+
+이 글을 쓰는 이유와 독자가 얻어 갈 내용을 소개합니다.
+
+## 본문
+
+예제, 설명, 참고 링크를 적습니다.
 ```
 
-## 🧩 Markdown Extended Syntax
+예시 날짜는 실제 최초 게시일로 바꿉니다. 파일명에는 영문 소문자와 하이픈을 권장합니다. 위 예시의 글 주소는 `/posts/my-first-post/`이므로, 발행 후 파일명을 바꾸면 기존 주소도 달라집니다.
 
-In addition to Astro's default support for [GitHub Flavored Markdown](https://github.github.com/gfm/), several extra Markdown features are included:
+## 메타데이터
 
-- Admonitions ([Preview and Usage](https://fuwari.vercel.app/posts/markdown-extended/#admonitions))
-- GitHub repository cards ([Preview and Usage](https://fuwari.vercel.app/posts/markdown-extended/#github-repository-cards))
-- Enhanced code blocks with Expressive Code ([Preview](https://fuwari.vercel.app/posts/expressive-code/) / [Docs](https://expressive-code.com/))
+정확한 필드 정의는 [콘텐츠 스키마](./src/content/config.ts)를 기준으로 합니다.
 
-## ⚡ Commands
+| 필드 | 값과 용도 |
+| --- | --- |
+| `title` | 필수 문자열. 콜론이 들어가는 제목은 따옴표로 감쌉니다. |
+| `published` | 필수 날짜. `YYYY-MM-DD` 형식으로 작성합니다. |
+| `updated` | 선택 날짜. 게시 후 내용을 수정한 날짜입니다. |
+| `description` | 선택 문자열. 글 목록과 페이지 설명에 쓰이는 짧은 요약입니다. |
+| `tags` | 선택 문자열 배열. 예: `["Astro", "기록"]`. |
+| `category` | 선택 문자열. 글을 분류하며, 없으면 생략합니다. |
+| `image` | 선택 문자열. 대표 이미지 경로입니다. 글 옆의 파일을 쓰려면 `./cover.png`처럼 적습니다. |
+| `draft` | 선택 불리언. `true`면 개발 서버에서는 보이지만 배포용 빌드에서 제외됩니다. 생략 시 `false`입니다. |
+| `lang` | 선택 문자열. 한국어 글에는 `"ko"`를 씁니다. 생략하면 사이트 언어를 따릅니다. |
 
-All commands are run from the root of the project, from a terminal:
+이미지를 함께 관리할 때는 `src/content/posts/my-first-post/index.md`와 같은 폴더에 `cover.png`를 둡니다. 대표 이미지에 `/images/cover.png`를 쓰면 `public/images/cover.png`를, `https://` 또는 `http://`로 시작하는 URL을 쓰면 외부 이미지를 가리킵니다. 자동으로 계산되는 이전·다음 글 필드(`prevTitle`, `prevSlug`, `nextTitle`, `nextSlug`)는 작성하지 않습니다.
 
-| Command                    | Action                                              |
-|:---------------------------|:----------------------------------------------------|
-| `pnpm install`             | Installs dependencies                               |
-| `pnpm dev`                 | Starts local dev server at `localhost:4321`         |
-| `pnpm build`               | Build your production site to `./dist/`             |
-| `pnpm preview`             | Preview your build locally, before deploying        |
-| `pnpm check`               | Run checks for errors in your code                  |
-| `pnpm format`              | Format your code using Biome                        |
-| `pnpm new-post <filename>` | Create a new post                                   |
-| `pnpm astro ...`           | Run CLI commands like `astro add`, `astro check`    |
-| `pnpm astro --help`        | Get help using the Astro CLI                        |
+## 본문 문법: Markdown과 수식
 
-## ✏️ Contributing
+| 용도 | 문법 |
+| --- | --- |
+| 제목·문단 | `#`, `##`, `###`으로 제목 수준을 지정하고, 문단 사이에 빈 줄을 둡니다. |
+| 강조·인라인 코드 | `_기울임_`, `**굵게**`, 백틱으로 감싼 인라인 코드. 한글과 유니코드도 그대로 쓸 수 있습니다. |
+| 목록·인용·구분선 | `- 항목`, `1. 항목`, 들여쓴 하위 목록, `> 인용`, 앞뒤를 비운 줄의 `---`. 목록 항목의 계속 문단은 본문 시작 위치에 맞춰 들여씁니다. 여러 문단을 인용할 때는 빈 줄에도 `>`를 붙입니다. |
+| 링크·이미지 | `[이름](https://example.com)`, `[이름](./other-page/)`, `[이름](#문서-내-제목)`, `![대체 텍스트](./diagram.png "이미지 제목")`. 상대 링크는 실제 게시 주소에서 확인합니다. |
+| 각주 | 본문에서 `[^note]`, 문단 아래에 `[^note]: 각주 내용`을 씁니다. |
+| 코드 블록 | 세 백틱으로 감싸고 시작 줄에 `python`, `js` 같은 언어를 붙일 수 있습니다. 네 칸 들여쓰기로도 코드 블록을 만들 수 있지만, 언어 지정이나 아래 옵션에는 백틱 블록을 사용합니다. |
+| 수식 | 인라인은 `$\omega = d\phi / dt$`, 독립 수식은 시작·끝 줄의 `$$` 사이에 LaTeX를 씁니다. 예제의 `\begin{equation*} … \end{equation*}` 같은 환경은 복사 후 KaTeX 미리보기로 확인합니다. |
+| 특수 문자 | `\*`처럼 역슬래시로 Markdown 기호를 문자 그대로 표시합니다. 문장 부호는 `—`, `–`, `…`를 직접 쓰면 렌더러의 `---`, `--`, `...` 자동 변환 여부에 의존하지 않습니다. |
 
-Check out the [Contributing Guide](https://github.com/saicaca/fuwari/blob/main/CONTRIBUTING.md) for details on how to contribute to this project.
+표는 아래처럼 GFM 파이프 문법을 사용합니다.
 
-## 📄 License
+```markdown
+| 옵션 | 기본값 |
+| --- | --- |
+| 테마 | 자동 |
+```
 
-This project is licensed under the MIT License.
+원본 Markdown 예제에는 **Pandoc 전용 표·표 캡션·여러 줄 표, 정의 목록, 줄 블록**도 있었습니다. 이 블로그에서는 해당 문법의 렌더링을 보장하지 않으므로 표에는 위 파이프 문법을, 캡션에는 표 앞뒤의 일반 문단을, 정의에는 목록을 사용합니다. 줄을 그대로 나누려면 줄 끝에 공백 두 개를 두거나 코드 블록을 사용합니다.
 
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fsaicaca%2Ffuwari.svg?type=large&issueType=license)](https://app.fossa.com/projects/git%2Bgithub.com%2Fsaicaca%2Ffuwari?ref=badge_large&issueType=license)
+## Fuwari 확장 문법
+
+아래 예제는 **게시글 본문용**입니다. GitHub에서 이 README를 열었을 때 예제 코드가 블로그처럼 렌더링되지는 않습니다.
+
+```markdown
+::github{repo="BlueArchitect/bluearchitect.github.io"}
+
+:::note[직접 지정한 제목]
+알아둘 내용입니다.
+:::
+
+> [!TIP]
+> GitHub 방식의 강조 박스도 사용할 수 있습니다.
+
+정답은 :spoiler[**여기**에 있습니다].
+```
+
+- 저장소 카드는 페이지 로드 시 GitHub에서 공개 저장소 정보를 가져옵니다.
+- 강조 박스 유형은 `note`(참고), `tip`(팁), `important`(중요), `warning`(경고), `caution`(주의)입니다. `:::note`처럼 제목을 생략할 수 있고, GitHub 인용 문법에서는 대문자 유형을 사용합니다.
+- 스포일러 안에도 굵게 등 인라인 Markdown을 쓸 수 있습니다.
+
+## 코드 블록 옵션: Expressive Code
+
+여는 백틱 뒤에 언어와 옵션을 적습니다. 한 블록에 여러 옵션을 조합할 수 있고, 줄 지정은 **코드 블록 안의 줄**을 기준으로 합니다.
+
+````markdown
+```js title="example.js" {1} del={2} ins={3-4} showLineNumbers startLineNumber=5
+const message = "안녕하세요";
+console.log("이전 출력");
+console.log(message);
+console.log("새 줄");
+```
+````
+
+| 기능 | 여는 백틱 뒤에 적을 예시 |
+| --- | --- |
+| 언어 색상 강조·ANSI 출력 | `js`, `python` 등. 기본 ANSI 색상, 256색, RGB나 굵기·밑줄 등을 표시하려면 `ansi`와 실제 ANSI 이스케이프 시퀀스를 사용합니다. 문자로 입력한 `\u001b`는 실제 ESC가 아닙니다. |
+| 편집기·터미널 프레임 | `js title="example.js"`를 쓰거나 파일명을 첫 줄 주석(예: HTML의 `<!-- src/index.html -->`)으로 적습니다. `bash`나 `powershell title="터미널 예제"`는 터미널 프레임으로 표시됩니다. `frame="none"`으로 프레임을 숨기거나 `frame="code"`로 편집기 프레임을 지정합니다. |
+| 줄 강조·삽입·삭제 | `{1, 4, 7-8}`, `mark={6}`, `ins={3-4}`, `del={2}`. 짧은 라벨은 `{"A":5}`, 긴 라벨은 `del={"2. 이전 구현 제거:":7-8}`처럼 씁니다. |
+| diff | `diff` 블록에서 `+`·`-`로 변경 줄을 표시합니다. 일반 diff 헤더(`---`, `+++`, `@@`)도 사용할 수 있고, `diff lang="js"`로 JavaScript 강조를 함께 적용할 수 있습니다. |
+| 줄 안의 일부 강조 | `js "문자열" ins="추가" del="삭제"` 또는 `ts /ye[sp]/`. 정규식에서 슬래시 자체는 `\/`로 이스케이프합니다. |
+| 줄바꿈 | 현재 테마 기본값은 `wrap: true`입니다. `wrap=false`로 끄고, `wrap preserveIndent=false`로 줄바꿈 시 들여쓰기를 유지하지 않도록 할 수 있습니다. `wrap preserveIndent`는 들여쓰기를 유지합니다. |
+| 접기 | `collapse={1-5, 12-14}`는 지정 범위를 처음에 접어 둡니다. |
+| 줄 번호 | `showLineNumbers` 또는 `showLineNumbers=false`. `startLineNumber=5`는 표시 번호를 5부터 시작합니다. 현재 설정에서 `shellsession`은 줄 번호가 기본으로 꺼져 있습니다. |
+
+## 영상 삽입
+
+YouTube나 Bilibili의 공유 메뉴에서 **임베드 코드**를 복사하고, YAML 메타데이터 아래 **본문에 코드 블록 없이** 붙여 넣습니다. 재생이 허용된 영상의 임베드 주소를 사용합니다.
+
+```html
+<iframe width="100%" height="360" src="https://www.youtube.com/embed/VIDEO_ID"
+  title="영상 제목" loading="lazy" allowfullscreen></iframe>
+```
+
+Bilibili는 `https://player.bilibili.com/player.html?bvid=VIDEO_ID&amp;p=1` 형태를 사용합니다. `VIDEO_ID`를 실제 영상 ID로 바꾼 뒤 미리보기에서 재생을 확인합니다.
+
+## 미리보기와 발행
+
+- **작성 중:** `pnpm dev`를 실행하고 터미널에 표시된 로컬 주소에서 본문, 링크, 이미지를 확인합니다.
+- **발행 준비:** `draft: false`로 바꾼 뒤 `pnpm build`로 정적 페이지와 검색 인덱스를 생성합니다. `pnpm preview`에서 배포용 결과를 확인합니다.
+- **발행:** 변경사항이 `main`에 반영되면 [GitHub Pages 워크플로](./.github/workflows/deploy.yml)가 배포합니다. 초안은 배포에서 제외되지만, 공개 저장소에 올린 원본 파일은 GitHub에서 볼 수 있습니다.
+
+삭제한 글이나 이미지가 로컬 빌드에 계속 잡히면 `pnpm exec astro sync --force`로 콘텐츠 캐시를 갱신하고 `pnpm build`를 다시 실행합니다.
+
+## AI와 함께 작성할 때
+
+- 새 글은 위 템플릿을 따라 `src/content/posts/`에 Markdown으로 작성합니다. 기존 글 수정은 해당 파일을 그대로 편집하고 파일명, 최초 게시일, 기존 메타데이터를 불필요하게 바꾸지 않습니다.
+- 새 글의 공개 여부가 명시되지 않으면 `draft: true`로 둡니다. 확인하지 못한 출처, 실행 결과, 버전은 추측해서 넣지 않습니다.
+- 글에 필요한 이미지와 Markdown만 변경합니다. 작성 후 `pnpm build`로 확인하고, 변경한 파일 경로와 초안 여부를 알려 줍니다.
+
+테마: [Fuwari](https://github.com/saicaca/fuwari).

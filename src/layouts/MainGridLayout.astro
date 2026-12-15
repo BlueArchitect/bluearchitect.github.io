@@ -36,9 +36,7 @@ const hasBannerCredit =
 	siteConfig.banner.enable && siteConfig.banner.credit.enable;
 const hasBannerLink = !!siteConfig.banner.credit.url;
 
-const mainPanelTop = siteConfig.banner.enable
-	? `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)`
-	: "5.5rem";
+const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)`;
 ---
 
 <Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle}>
@@ -46,8 +44,8 @@ const mainPanelTop = siteConfig.banner.enable
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
 <div id="navbar-wrapper" class="navbar-autohide fixed top-0 left-0 right-0 z-50 pointer-events-none">
-    <div class="hidden md:block absolute top-0 left-0 right-0 h-[4.5rem] max-w-[var(--page-width)] px-0 md:px-4 mx-auto pointer-events-auto" aria-hidden="true"></div>
-    <div class="navbar-slide relative max-w-[var(--page-width)] px-0 md:px-4 mx-auto">
+    <div class="navbar-reveal-zone absolute inset-x-0 top-0 max-w-[var(--page-width)] mx-auto" aria-hidden="true"></div>
+    <div class="navbar-slide relative max-w-[var(--page-width)] px-0 md:px-4 mx-auto pointer-events-auto">
         <Navbar></Navbar>
     </div>
 </div>
@@ -63,7 +61,8 @@ const mainPanelTop = siteConfig.banner.enable
 </div>}
 
 <!-- Main content -->
-<div class="absolute w-full z-30 pointer-events-none" style={`top: ${mainPanelTop}`}>
+<div class:list={["absolute w-full z-30 pointer-events-none", { "main-panel-without-banner": !siteConfig.banner.enable }]}
+     style={siteConfig.banner.enable ? `top: ${mainPanelTop}` : undefined}>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
         <div id="main-grid" class="transition duration-700 w-full left-0 right-0 grid grid-cols-[17.5rem_auto] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
