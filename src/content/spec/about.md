@@ -1,7 +1,5 @@
 # About
-This is the demo site for [Fuwari](https://github.com/saicaca/fuwari).
-
-::github{repo="saicaca/fuwari"}
+This is [BlueArchitect](https://github.com/BlueArchitect)'s blog, built with the [Fuwari](https://github.com/saicaca/fuwari) theme.
 
 > ### Sources of images used in this site
 > - [Unsplash](https://unsplash.com/)
