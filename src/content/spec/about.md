@@ -1,4 +1,5 @@
 # About
+
 This is [BlueArchitect](https://github.com/BlueArchitect)'s blog, built with the [Fuwari](https://github.com/saicaca/fuwari) theme.
 
 > ### Sources of images used in this site
