@@ -7,8 +7,8 @@ import "../styles/jukebox.css";
 const firstTrack = jukeboxTracks[0];
 ---
 
-{firstTrack && (
-    <dialog id="jukebox-dialog" class="jukebox-dialog" aria-label="Music player">
+{firstTrack ? (
+    <section id="jukebox-view" class="jukebox-view" aria-label="Music player" data-pagefind-ignore>
         <img
             class="jukebox-room"
             data-room
@@ -19,9 +19,6 @@ const firstTrack = jukeboxTracks[0];
         />
         <div class="jukebox-interior">
             <header class="jukebox-header">
-                <button type="button" class="jukebox-icon-button" data-jukebox-close aria-label="Back to blog" autofocus>
-                    <Icon name="material-symbols:arrow-back-rounded" />
-                </button>
                 <button type="button" class="jukebox-world-toggle" data-world-toggle aria-pressed="false">
                     My World <span data-world-state aria-hidden="true">OFF</span>
                 </button>
@@ -55,14 +52,17 @@ const firstTrack = jukeboxTracks[0];
                             <Icon name="material-symbols:skip-next-rounded" />
                         </button>
                     </div>
+                    <div class="jukebox-timeline">
+                        <input data-seek type="range" min="0" max="0" value="0" step="0.1" aria-label="Playback position" disabled />
+                        <div class="jukebox-times">
+                            <span data-elapsed>0:00</span>
+                            <span data-duration>{firstTrack.duration ?? "–:––"}</span>
+                        </div>
+                    </div>
                 </section>
 
-                <section class="jukebox-track-panel" aria-labelledby="jukebox-queue-title">
-                    <div class="jukebox-track-header">
-                        <h2 id="jukebox-queue-title">Playlist</h2>
-                        <span>{`${jukeboxTracks.length} ${jukeboxTracks.length === 1 ? "track" : "tracks"}`}</span>
-                    </div>
-                    <ol class="jukebox-track-list">
+                <section class="jukebox-track-panel" aria-label="Playlist">
+                    <ol class="jukebox-track-list" role="list">
                         {jukeboxTracks.map((track, index) => (
                             <li>
                                 <button
@@ -71,21 +71,18 @@ const firstTrack = jukeboxTracks[0];
                                     data-track={url(track.src)}
                                     data-title={track.title}
                                     data-cover={track.cover ? url(track.cover) : undefined}
+                                    data-track-duration={track.duration}
                                     aria-current={index === 0 ? "true" : undefined}
                                 >
-                                    <Icon name="material-symbols:music-note-rounded" />
-                                    <span>{track.title}</span>
+                                    <span class="jukebox-track-title">{track.title}</span>
+                                    <span class="jukebox-track-details">
+                                        {track.artist && <span>{track.artist}</span>}
+                                        <span class="jukebox-track-duration">{track.duration ?? "–:––"}</span>
+                                    </span>
                                 </button>
                             </li>
                         ))}
                     </ol>
-                    <div class="jukebox-timeline">
-                        <input data-seek type="range" min="0" max="0" value="0" step="0.1" aria-label="Playback position" disabled />
-                        <div class="jukebox-times">
-                            <span data-elapsed>0:00</span>
-                            <span data-duration>–:––</span>
-                        </div>
-                    </div>
                     <div class="jukebox-status" role="status">
                         <p data-player-status hidden></p>
                         <p class="jukebox-loading" data-room-loading hidden>
@@ -97,7 +94,11 @@ const firstTrack = jukeboxTracks[0];
             </div>
         </div>
         <audio preload="none"></audio>
-    </dialog>
+    </section>
+) : (
+    <section class="jukebox-view" aria-label="Music player" data-pagefind-ignore>
+        <p class="jukebox-interior">No tracks yet.</p>
+    </section>
 )}
 
 <script src="../scripts/jukebox.ts"></script>

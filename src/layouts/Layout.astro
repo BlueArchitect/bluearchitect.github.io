@@ -77,6 +77,32 @@ const bannerOffset =
 	  data-overlayscrollbars-initialize
 >
 	<head>
+		{isHomePage && (
+			<>
+				<style is:inline>
+					html[data-intro-pending] { background: #060709; overflow: hidden; }
+					html[data-intro-pending] body { visibility: hidden; }
+				</style>
+				<script is:inline>
+					{
+					let showEntrance = new URLSearchParams(location.search).get("intro") === "1";
+					if (!showEntrance) {
+						try {
+							showEntrance = !localStorage.getItem("bluearchitect:entered");
+						} catch {
+							showEntrance = true;
+						}
+					}
+					if (showEntrance && document.readyState === "loading") {
+						document.documentElement.setAttribute("data-intro-pending", "");
+						window.addEventListener("load", () => {
+							document.documentElement.removeAttribute("data-intro-pending");
+						}, { once: true });
+					}
+					}
+				</script>
+			</>
+		)}
 
 		<title>{pageTitle}</title>
 

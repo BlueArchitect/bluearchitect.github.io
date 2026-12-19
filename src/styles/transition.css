@@ -1,9 +1,62 @@
-/* Page transition animations with Swup */
-html.is-changing .transition-swup-fade {
-    @apply transition-all duration-200
+/* Keep the shared navbar outside the moving screen and clip the outgoing view. */
+.blog-view-frame {
+    position: relative;
+    overflow-x: clip;
 }
-html.is-animating .transition-swup-fade {
-    @apply opacity-0 translate-y-4
+
+#tab-screen {
+    position: relative;
+    min-height: 100dvh;
+    outline: none;
+}
+
+#tab-screen[data-view="music"] {
+    padding-top: var(--site-header-height);
+}
+
+#tab-screen[data-view="music"] #blog-view,
+#tab-screen[data-view="blog"] .jukebox-view {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.is-changing:not([data-tab-direction]) .transition-swup-screen {
+        transition: opacity 0.22s ease;
+    }
+
+    html.is-animating:not([data-tab-direction]) .transition-swup-screen {
+        opacity: 0;
+    }
+
+    html[data-tab-direction="forward"] {
+        --tab-exit: -100%;
+        --tab-enter: 100%;
+    }
+
+    html[data-tab-direction="backward"] {
+        --tab-exit: 100%;
+        --tab-enter: -100%;
+    }
+
+    html[data-tab-direction].is-leaving.is-animating .transition-swup-screen {
+        animation: slide-tab-out 0.25s ease-in both;
+    }
+
+    html[data-tab-direction].is-rendering .transition-swup-screen {
+        animation: slide-tab-in 0.25s ease-out both;
+    }
+
+    html[data-tab-direction].is-rendering.is-animating .transition-swup-screen {
+        animation-play-state: paused;
+    }
+}
+
+@keyframes slide-tab-out {
+    to { translate: var(--tab-exit) 0; }
+}
+
+@keyframes slide-tab-in {
+    from { translate: var(--tab-enter) 0; }
 }
 
 /* Fade-in animations for components */
