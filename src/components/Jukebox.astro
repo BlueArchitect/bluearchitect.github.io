@@ -1,0 +1,119 @@
+---
+import { Icon } from "astro-icon/components";
+import { jukeboxTracks } from "../jukebox-tracks";
+import { url } from "../utils/url-utils";
+import "../styles/jukebox.css";
+
+const firstTrack = jukeboxTracks[0];
+---
+
+<button
+    id="jukebox-launch"
+    class="jukebox-launch"
+    type="button"
+    aria-haspopup="dialog"
+    aria-controls="jukebox-dialog"
+    hidden={!firstTrack}
+>
+    <Icon name="material-symbols:music-note-rounded" class="jukebox-launch-icon" />
+    <span class="jukebox-ticker">
+        <span data-ticker-title>Music</span>
+    </span>
+</button>
+
+{firstTrack && (
+    <dialog id="jukebox-dialog" class="jukebox-dialog" aria-labelledby="jukebox-title">
+        <img
+            class="jukebox-room"
+            data-room
+            data-src={url("/media/jukebox/listening-room.webp")}
+            alt=""
+            decoding="async"
+            hidden
+        />
+        <div class="jukebox-interior">
+            <header class="jukebox-header">
+                <h2 id="jukebox-title">Jukebox</h2>
+                <div class="jukebox-actions">
+                    <button type="button" class="jukebox-world-toggle" data-world-toggle aria-pressed="false">
+                        My World <span data-world-state aria-hidden="true">OFF</span>
+                    </button>
+                    <button type="button" class="jukebox-icon-button" data-jukebox-close aria-label="Close jukebox" autofocus>
+                        <Icon name="material-symbols:close-rounded" />
+                    </button>
+                </div>
+            </header>
+
+            <div class="jukebox-cabinet">
+                <section class="jukebox-deck" aria-label="Player">
+                    <div class="jukebox-slot" aria-hidden="true"></div>
+                    <div class="jukebox-display" aria-hidden="true">
+                        <div class="jukebox-disc-tray" data-disc>
+                            <div class="jukebox-disc">
+                                <img
+                                    data-disc-cover
+                                    src={firstTrack.cover ? url(firstTrack.cover) : undefined}
+                                    alt=""
+                                    hidden={!firstTrack.cover}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="jukebox-transport">
+                        <button type="button" data-previous class="jukebox-icon-button" aria-label="Previous track" disabled>
+                            <Icon name="material-symbols:skip-previous-rounded" />
+                        </button>
+                        <button type="button" data-play class="jukebox-icon-button jukebox-play" aria-label="Play">
+                            <span data-play-icon><Icon name="material-symbols:play-arrow-rounded" /></span>
+                            <span data-pause-icon hidden><Icon name="material-symbols:pause-rounded" /></span>
+                        </button>
+                        <button type="button" data-next class="jukebox-icon-button" aria-label="Next track" disabled={jukeboxTracks.length < 2}>
+                            <Icon name="material-symbols:skip-next-rounded" />
+                        </button>
+                    </div>
+                </section>
+
+                <section class="jukebox-track-panel" aria-labelledby="jukebox-queue-title">
+                    <div class="jukebox-track-header">
+                        <h3 id="jukebox-queue-title">Playlist</h3>
+                        <span>{jukeboxTracks.length} {jukeboxTracks.length === 1 ? "track" : "tracks"}</span>
+                    </div>
+                    <ol class="jukebox-track-list">
+                        {jukeboxTracks.map((track, index) => (
+                            <li>
+                                <button
+                                    type="button"
+                                    class="jukebox-track"
+                                    data-track={url(track.src)}
+                                    data-title={track.title}
+                                    data-cover={track.cover ? url(track.cover) : undefined}
+                                    aria-current={index === 0 ? "true" : undefined}
+                                >
+                                    <Icon name="material-symbols:music-note-rounded" />
+                                    <span>{track.title}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ol>
+                    <div class="jukebox-timeline">
+                        <input data-seek type="range" min="0" max="0" value="0" step="0.1" aria-label="Playback position" disabled />
+                        <div class="jukebox-times">
+                            <span data-elapsed>0:00</span>
+                            <span data-duration>–:––</span>
+                        </div>
+                    </div>
+                    <div class="jukebox-status" role="status">
+                        <p data-player-status hidden></p>
+                        <p class="jukebox-loading" data-room-loading hidden>
+                            <progress aria-label="Loading My World"></progress> Loading My World…
+                        </p>
+                        <p data-room-error hidden>Room artwork could not load.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+        <audio preload="none"></audio>
+    </dialog>
+)}
+
+<script src="../scripts/jukebox.ts"></script>

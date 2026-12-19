@@ -1,0 +1,474 @@
+.jukebox-launch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding-inline: 0.55rem;
+    border: 1px solid rgba(137, 174, 195, 0.36);
+    border-radius: 0.7rem;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--card-bg) 57%, transparent);
+    box-shadow: inset 0 2px 6px #18384925, inset 0 -1px 0 #ffffff50;
+}
+
+.jukebox-launch[hidden] {
+    display: none;
+}
+
+.jukebox-launch:hover {
+    background: var(--card-bg);
+}
+
+.jukebox-launch-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+}
+
+.jukebox-ticker {
+    position: relative;
+    overflow: hidden;
+    width: 7rem;
+    height: 1.25rem;
+    font-size: 0.8rem;
+    line-height: 1.25rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.jukebox-ticker > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.jukebox-launch[data-playing] .jukebox-ticker {
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+
+.jukebox-launch[data-playing] .jukebox-ticker > span {
+    position: absolute;
+    width: max-content;
+    animation: jukebox-ticker 8s linear infinite;
+}
+
+@keyframes jukebox-ticker {
+    from { left: 100%; transform: translateX(0); }
+    to { left: 0; transform: translateX(-100%); }
+}
+
+.jukebox-dialog {
+    --jukebox-accent: #8be0db;
+    --jukebox-border: #d7eef52c;
+    --jukebox-muted: #bdccd5;
+    width: min(53rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    border: 1px solid var(--jukebox-border);
+    border-radius: 1.5rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    color: #f5f8fa;
+    background:
+        radial-gradient(ellipse at 5% 0%, #27485d 0%, transparent 60%),
+        linear-gradient(128deg, #192c3f, #0e1826 76%);
+    box-shadow: 0 30px 100px #070e19a8, inset 0 1px 0 #ffffff38;
+    color-scheme: dark;
+}
+
+.jukebox-dialog::backdrop {
+    background: #050d19a6;
+    backdrop-filter: blur(7px);
+}
+
+html:has(.jukebox-dialog[open]) {
+    overflow: hidden;
+}
+
+.jukebox-interior {
+    position: relative;
+    padding: clamp(1rem, 4vw, 2rem);
+}
+
+.jukebox-header,
+.jukebox-actions,
+.jukebox-track-header,
+.jukebox-transport,
+.jukebox-times {
+    display: flex;
+    align-items: center;
+}
+
+.jukebox-header {
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 1.4rem;
+}
+
+.jukebox-header h2 {
+    font-size: clamp(1.65rem, 5vw, 2.4rem);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+}
+
+.jukebox-actions {
+    gap: 0.5rem;
+}
+
+.jukebox-world-toggle,
+.jukebox-icon-button {
+    min-height: 2.75rem;
+    border: 1px solid var(--jukebox-border);
+    border-radius: 0.75rem;
+    background: #142230c9;
+}
+
+.jukebox-world-toggle {
+    padding-inline: 0.65rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.jukebox-world-toggle span {
+    margin-inline-start: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--jukebox-muted);
+}
+
+.jukebox-world-toggle[aria-pressed="true"] span {
+    color: var(--jukebox-accent);
+}
+
+.jukebox-icon-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    flex: none;
+}
+
+.jukebox-icon-button svg {
+    width: 1.4rem;
+    height: 1.4rem;
+}
+
+.jukebox-dialog button:hover:not(:disabled) {
+    border-color: var(--jukebox-accent);
+}
+
+.jukebox-dialog button:focus-visible,
+.jukebox-dialog input:focus-visible {
+    outline: 2px solid var(--jukebox-accent);
+    outline-offset: 2px;
+}
+
+.jukebox-dialog button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.jukebox-cabinet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+    gap: clamp(1rem, 3vw, 1.5rem);
+}
+
+.jukebox-deck,
+.jukebox-track-panel {
+    min-width: 0;
+    border: 1px solid var(--jukebox-border);
+    border-radius: 1rem;
+    background: #101d2b84;
+}
+
+.jukebox-deck {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: clamp(0.75rem, 3vw, 1.35rem);
+}
+
+.jukebox-slot {
+    width: 52%;
+    height: 0.3rem;
+    border-radius: 1rem;
+    background: #0a121b;
+    box-shadow: 0 1px 0 #c1e4ee4d;
+}
+
+.jukebox-display {
+    display: grid;
+    place-items: center;
+    width: min(100%, 15.75rem);
+    aspect-ratio: 1.13;
+    overflow: hidden;
+    border: 1px solid #b1d5e340;
+    border-radius: 0.9rem;
+    background: linear-gradient(145deg, #789eb747, #172837 62%, #0c141e);
+    box-shadow: inset 0 0 1.25rem #03090fb3, 0 1px 0 #edffff38;
+}
+
+.jukebox-disc-tray {
+    grid-area: 1 / 1;
+    width: 81%;
+    aspect-ratio: 1;
+}
+
+.jukebox-disc {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #f1dce880;
+    border-radius: 50%;
+    background:
+        repeating-radial-gradient(circle, transparent 0 3px, #fff5f518 4px, transparent 5px 8px),
+        conic-gradient(from 20deg, #642d56, #ed8f8b, #533266, #ecb591, #81344d, #642d56);
+    box-shadow: 0 9px 18px #040a11ba, inset 0 0 12px #f5bdc27a;
+    animation: jukebox-spin 16s linear infinite paused;
+}
+
+.jukebox-disc img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.jukebox-disc::after {
+    content: "";
+    position: absolute;
+    inset: 43%;
+    border: 0.3rem solid #ecd4cc;
+    border-radius: 50%;
+    background: #172334;
+    box-shadow: 0 0 0 1px #16203490;
+}
+
+.jukebox-dialog[data-playing] .jukebox-disc {
+    animation-play-state: running;
+}
+
+@keyframes jukebox-spin {
+    to { transform: rotate(360deg); }
+}
+
+.jukebox-transport {
+    gap: 0.75rem;
+}
+
+.jukebox-play {
+    width: 3.35rem;
+    min-height: 3.1rem;
+    border-color: #b6f6ef;
+    color: #103436;
+    background: var(--jukebox-accent);
+}
+
+.jukebox-track-panel {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(0.85rem, 3vw, 1.25rem);
+}
+
+.jukebox-track-header,
+.jukebox-times {
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.jukebox-track-header h3 {
+    font-size: 1.15rem;
+    font-weight: 650;
+}
+
+.jukebox-track-header > span,
+.jukebox-times {
+    font-size: 0.75rem;
+    color: var(--jukebox-muted);
+}
+
+.jukebox-track-list {
+    flex: 1;
+    max-height: 13rem;
+    margin-block: 0.75rem;
+    overflow: auto;
+}
+
+.jukebox-track-list li + li {
+    margin-block-start: 0.25rem;
+}
+
+.jukebox-track {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    font-size: 0.875rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.jukebox-track svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+}
+
+.jukebox-track[aria-current="true"] {
+    border-color: var(--jukebox-border);
+    color: var(--jukebox-accent);
+    background: #c7e7ed16;
+}
+
+.jukebox-dialog .jukebox-track:focus-visible {
+    outline-offset: -2px;
+}
+
+.jukebox-timeline input {
+    display: block;
+    width: 100%;
+    height: 1.75rem;
+    accent-color: var(--jukebox-accent);
+}
+
+.jukebox-times {
+    font-variant-numeric: tabular-nums;
+}
+
+.jukebox-status {
+    color: var(--jukebox-muted);
+    font-size: 0.8rem;
+}
+
+.jukebox-status p {
+    margin-top: 0.65rem;
+}
+
+.jukebox-loading:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    animation: jukebox-fade-in 0.25s both;
+}
+
+.jukebox-loading progress {
+    width: 2.35rem;
+    accent-color: var(--jukebox-accent);
+}
+
+.jukebox-room {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    animation: jukebox-fade-in 0.45s both;
+}
+
+@keyframes jukebox-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.jukebox-dialog[data-world] {
+    --jukebox-accent: #f3c682;
+    --jukebox-border: #e8ba7d55;
+    --jukebox-muted: #e4cdb4;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: radial-gradient(ellipse at bottom, #57351f, #122636 70%);
+}
+
+.jukebox-dialog[data-world] .jukebox-interior {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(1rem, 7vh, 5.5rem);
+    min-height: 100%;
+    padding-block-end: clamp(1rem, 7vh, 5rem);
+    background: linear-gradient(#050a12a0, transparent 30%, #0502094d);
+}
+
+.jukebox-dialog[data-world] .jukebox-header {
+    margin-bottom: 0;
+}
+
+.jukebox-dialog[data-world] .jukebox-cabinet {
+    align-self: center;
+    width: min(100%, 44rem);
+    padding: clamp(0.5rem, 2vw, 1rem);
+    border: 1px solid #ad8059;
+    border-radius: 1.4rem;
+    background: linear-gradient(156deg, #6e4431, #312019 52%, #201512);
+    box-shadow: 0 10px 0 #1b1210, 0 25px 65px #0d0708cf, inset 0 1px 0 #f0c69a91;
+}
+
+.jukebox-dialog[data-world] .jukebox-deck,
+.jukebox-dialog[data-world] .jukebox-track-panel {
+    background: #201911e6;
+}
+
+.jukebox-dialog[data-world] .jukebox-play {
+    border-color: #ffe4b9;
+    color: #392217;
+}
+
+@media (max-width: 63.99rem) {
+    .jukebox-ticker {
+        width: clamp(3.4rem, 16vw, 7rem);
+    }
+}
+
+@media (max-width: 27rem) {
+    .jukebox-ticker {
+        width: clamp(2.45rem, 12vw, 3.15rem);
+    }
+}
+
+@media (max-width: 40rem) {
+    .jukebox-cabinet {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .jukebox-display {
+        width: min(57%, 13rem);
+    }
+
+    .jukebox-track-list {
+        max-height: 9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jukebox-launch[data-playing] .jukebox-ticker > span {
+        position: static;
+        width: auto;
+    }
+
+    .jukebox-launch[data-playing] .jukebox-ticker {
+        mask-image: none;
+    }
+
+    .jukebox-launch[data-playing] .jukebox-ticker > span,
+    .jukebox-disc,
+    .jukebox-room,
+    .jukebox-loading:not([hidden]) {
+        animation: none;
+    }
+}

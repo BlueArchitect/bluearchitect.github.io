@@ -42,8 +42,8 @@ export const siteConfig: SiteConfig = {
 export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
-		LinkPreset.Archive,
 		LinkPreset.About,
+		LinkPreset.Archive,
 		{
 			name: "GitHub",
 			url: "https://github.com/BlueArchitect",

@@ -47,6 +47,9 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
     <div class="navbar-reveal-zone absolute inset-x-0 top-0 max-w-[var(--page-width)] mx-auto" aria-hidden="true"></div>
     <div class="navbar-slide relative max-w-[var(--page-width)] px-0 md:px-4 mx-auto pointer-events-auto">
         <Navbar></Navbar>
+        <button class="navbar-handle" type="button" aria-label="Show navigation" aria-controls="navbar">
+            <span aria-hidden="true"></span>
+        </button>
     </div>
 </div>
 <div id="top-row" class="z-40 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto">
@@ -125,3 +128,46 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
     </div>
 </div>
 </Layout>
+
+<script>
+    const wrapper = document.querySelector<HTMLElement>("#navbar-wrapper");
+    const navbar = wrapper?.querySelector<HTMLElement>("#navbar");
+    const handle = wrapper?.querySelector<HTMLButtonElement>(".navbar-handle");
+
+    if (wrapper && navbar && handle && !wrapper.hasAttribute("data-navbar-ready")) {
+        wrapper.setAttribute("data-navbar-ready", "");
+        const desktopHover = matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)");
+        let lastScroll = Math.max(0, window.scrollY);
+
+        const setCollapsed = (collapsed: boolean) => {
+            wrapper.classList.toggle("navbar-collapsed", collapsed);
+            navbar.inert = collapsed;
+        };
+
+        window.addEventListener("scroll", () => {
+            if (desktopHover.matches) return;
+
+            const scroll = Math.max(0, window.scrollY);
+            const difference = scroll - lastScroll;
+            if (scroll > 24 && Math.abs(difference) < 12) return;
+
+            lastScroll = scroll;
+            const panelOpen = navbar.querySelector(
+                ":is(#display-setting, #nav-menu-panel, #search-panel):not(.float-panel-closed), dialog[open]",
+            );
+            const keyboardFocus = navbar.contains(document.activeElement) &&
+                document.activeElement?.matches(":focus-visible");
+            setCollapsed(scroll > 24 && difference > 0 && !panelOpen && !keyboardFocus);
+        }, { passive: true });
+
+        desktopHover.addEventListener("change", () => {
+            lastScroll = Math.max(0, window.scrollY);
+            setCollapsed(false);
+        });
+
+        handle.addEventListener("click", () => {
+            setCollapsed(false);
+            navbar.querySelector("a")?.focus({ preventScroll: true });
+        });
+    }
+</script>

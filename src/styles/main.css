@@ -243,3 +243,43 @@
         transition: opacity 0.18s ease;
     }
 }
+
+@media (max-width: 27.99rem) {
+    .navbar-site-title {
+        display: none;
+    }
+}
+
+.navbar-handle {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 6rem;
+    height: 44px;
+    transform: translateX(-50%);
+    border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+    border-top: 0;
+    border-radius: 0 0 1rem 1rem;
+    background: color-mix(in srgb, var(--card-bg) 86%, transparent);
+    box-shadow: 0 5px 18px #101d3124;
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+}
+
+.navbar-handle span {
+    width: 2rem;
+    height: 0.25rem;
+    border-radius: 1rem;
+    background: var(--primary);
+}
+
+.navbar-autohide.navbar-collapsed .navbar-slide {
+    transform: translateY(-100%);
+}
+
+.navbar-autohide.navbar-collapsed .navbar-handle {
+    display: flex;
+}
