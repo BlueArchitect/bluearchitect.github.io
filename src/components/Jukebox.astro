@@ -7,22 +7,8 @@ import "../styles/jukebox.css";
 const firstTrack = jukeboxTracks[0];
 ---
 
-<button
-    id="jukebox-launch"
-    class="jukebox-launch"
-    type="button"
-    aria-haspopup="dialog"
-    aria-controls="jukebox-dialog"
-    hidden={!firstTrack}
->
-    <Icon name="material-symbols:music-note-rounded" class="jukebox-launch-icon" />
-    <span class="jukebox-ticker">
-        <span data-ticker-title>Music</span>
-    </span>
-</button>
-
 {firstTrack && (
-    <dialog id="jukebox-dialog" class="jukebox-dialog" aria-labelledby="jukebox-title">
+    <dialog id="jukebox-dialog" class="jukebox-dialog" aria-label="Music player">
         <img
             class="jukebox-room"
             data-room
@@ -33,21 +19,19 @@ const firstTrack = jukeboxTracks[0];
         />
         <div class="jukebox-interior">
             <header class="jukebox-header">
-                <h2 id="jukebox-title">Jukebox</h2>
-                <div class="jukebox-actions">
-                    <button type="button" class="jukebox-world-toggle" data-world-toggle aria-pressed="false">
-                        My World <span data-world-state aria-hidden="true">OFF</span>
-                    </button>
-                    <button type="button" class="jukebox-icon-button" data-jukebox-close aria-label="Close jukebox" autofocus>
-                        <Icon name="material-symbols:close-rounded" />
-                    </button>
-                </div>
+                <button type="button" class="jukebox-icon-button" data-jukebox-close aria-label="Back to blog" autofocus>
+                    <Icon name="material-symbols:arrow-back-rounded" />
+                </button>
+                <button type="button" class="jukebox-world-toggle" data-world-toggle aria-pressed="false">
+                    My World <span data-world-state aria-hidden="true">OFF</span>
+                </button>
             </header>
 
             <div class="jukebox-cabinet">
                 <section class="jukebox-deck" aria-label="Player">
-                    <div class="jukebox-slot" aria-hidden="true"></div>
                     <div class="jukebox-display" aria-hidden="true">
+                        <div class="jukebox-stack-disc jukebox-stack-disc-back"></div>
+                        <div class="jukebox-stack-disc jukebox-stack-disc-middle"></div>
                         <div class="jukebox-disc-tray" data-disc>
                             <div class="jukebox-disc">
                                 <img
@@ -75,8 +59,8 @@ const firstTrack = jukeboxTracks[0];
 
                 <section class="jukebox-track-panel" aria-labelledby="jukebox-queue-title">
                     <div class="jukebox-track-header">
-                        <h3 id="jukebox-queue-title">Playlist</h3>
-                        <span>{jukeboxTracks.length} {jukeboxTracks.length === 1 ? "track" : "tracks"}</span>
+                        <h2 id="jukebox-queue-title">Playlist</h2>
+                        <span>{`${jukeboxTracks.length} ${jukeboxTracks.length === 1 ? "track" : "tracks"}`}</span>
                     </div>
                     <ol class="jukebox-track-list">
                         {jukeboxTracks.map((track, index) => (

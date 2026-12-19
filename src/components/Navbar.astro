@@ -4,7 +4,7 @@ import { navBarConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
-import Jukebox from "./Jukebox.astro";
+import { jukeboxTracks } from "../jukebox-tracks";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import Search from "./Search.svelte";
 import DisplaySettings from "./widget/DisplaySettings.svelte";
@@ -44,7 +44,12 @@ let links: NavBarLink[] = navBarConfig.links.map(
             })}
         </div>
         <div class="flex shrink-0 items-center gap-0.5">
-            <Jukebox />
+            {jukeboxTracks.length > 0 && (
+                <button id="jukebox-launch" class="jukebox-launch" type="button" aria-controls="jukebox-dialog">
+                    <Icon name="material-symbols:music-note-rounded" class="jukebox-launch-icon" />
+                    <span class="jukebox-ticker"><span data-ticker-title>Music</span></span>
+                </button>
+            )}
             <Search client:only="svelte"></Search>
             {!siteConfig.themeColor.fixed && (
                     <button aria-label="Display Settings" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">

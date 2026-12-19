@@ -1,6 +1,7 @@
 ---
 import BackToTop from "@components/control/BackToTop.astro";
 import Footer from "@components/Footer.astro";
+import Jukebox from "@components/Jukebox.astro";
 import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
 import type { MarkdownHeading } from "astro";
@@ -43,6 +44,8 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
+<div class="blog-view-frame">
+<div id="blog-view">
 <div id="navbar-wrapper" class="navbar-autohide fixed top-0 left-0 right-0 z-50 pointer-events-none">
     <div class="navbar-reveal-zone absolute inset-x-0 top-0 max-w-[var(--page-width)] mx-auto" aria-hidden="true"></div>
     <div class="navbar-slide relative max-w-[var(--page-width)] px-0 md:px-4 mx-auto pointer-events-auto">
@@ -127,6 +130,9 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
         {!siteConfig.toc.enable && <div id="toc"></div>}
     </div>
 </div>
+</div>
+</div>
+<Jukebox />
 </Layout>
 
 <script>
@@ -153,11 +159,12 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
 
             lastScroll = scroll;
             const panelOpen = navbar.querySelector(
-                ":is(#display-setting, #nav-menu-panel, #search-panel):not(.float-panel-closed), dialog[open]",
+                ":is(#display-setting, #nav-menu-panel, #search-panel):not(.float-panel-closed)",
             );
             const keyboardFocus = navbar.contains(document.activeElement) &&
                 document.activeElement?.matches(":focus-visible");
-            setCollapsed(scroll > 24 && difference > 0 && !panelOpen && !keyboardFocus);
+            const playerOpen = document.querySelector("#jukebox-dialog[open]");
+            setCollapsed(scroll > 24 && difference > 0 && !panelOpen && !keyboardFocus && !playerOpen);
         }, { passive: true });
 
         desktopHover.addEventListener("change", () => {

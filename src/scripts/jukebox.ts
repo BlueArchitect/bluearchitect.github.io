@@ -103,13 +103,13 @@ function setupJukebox(dialog: HTMLDialogElement, launcher: HTMLButtonElement) {
 				outgoingDisc = ejected;
 				disc.before(ejected);
 				ejected.animate(
-					[{ transform: "translateY(0)" }, { transform: "translateY(-105%)" }],
+					[{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(45%)", opacity: 0 }],
 					{ duration: 240, easing: "ease-in", fill: "forwards" },
 				).onfinish = () => ejected.remove();
 				disc.animate(
 					[
-						{ transform: "translateY(-105%)" },
-						{ transform: "translateY(0)" },
+						{ transform: "translateX(45%)", opacity: 0 },
+						{ transform: "translateX(0)", opacity: 1 },
 					],
 					{ delay: 240, duration: 280, easing: "ease-out", fill: "backwards" },
 				);
@@ -121,9 +121,6 @@ function setupJukebox(dialog: HTMLDialogElement, launcher: HTMLButtonElement) {
 
 	launcher.addEventListener("click", () => dialog.showModal());
 	dialog.querySelector("[data-jukebox-close]")?.addEventListener("click", () => dialog.close());
-	dialog.addEventListener("click", (event) => {
-		if (event.target === dialog && !dialog.hasAttribute("data-world")) dialog.close();
-	});
 	previous.addEventListener("click", () => selectTrack(trackIndex - 1, !audio.paused));
 	next.addEventListener("click", () => selectTrack(trackIndex + 1, !audio.paused));
 	tracks.forEach((track, index) => track.addEventListener("click", () => selectTrack(index, true)));
