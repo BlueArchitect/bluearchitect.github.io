@@ -1,0 +1,105 @@
+---
+import { url } from "../utils/url-utils";
+
+// Source coordinates are in pixels of the 1942 × 809 hall painting.
+const frames = Array.from({ length: 9 }, (_, index) => ({
+    name: `액자 ${index + 1}`,
+    x: 187 + (index % 3) * 146,
+    y: 71 + Math.floor(index / 3) * 162,
+    width: 90,
+    height: 111,
+}));
+const wardrobe = [
+    { name: "옷", x: 1470, y: 242, width: 244, height: 389 },
+    { name: "모자", x: 1736, y: 166, width: 120, height: 103 },
+    { name: "인형 1", x: 1736, y: 283, width: 120, height: 119 },
+    { name: "인형 2", x: 1736, y: 411, width: 120, height: 103 },
+    { name: "인형 3", x: 1736, y: 528, width: 120, height: 107 },
+    { name: "신발", x: 1475, y: 665, width: 368, height: 68 },
+];
+
+// Add public image paths here, e.g. "액자 1": "/media/award.webp".
+const decorations: Record<string, string> = {};
+---
+
+{[...frames, ...wardrobe].map(({ name, x, y, width, height }, index) => (
+    <a
+        class:list={["display-slot", { "display-frame": index < frames.length }]}
+        style={{
+            left: `${100 * x / 1942}%`,
+            top: `${100 * y / 809}%`,
+            width: `${100 * width / 1942}%`,
+            height: `${100 * height / 809}%`,
+        }}
+        href={decorations[name] ? url(decorations[name]) : undefined}
+        hidden={!decorations[name]}
+        target="_blank"
+        rel="noopener"
+        aria-label={name}
+    >
+        {decorations[name] && <img src={url(decorations[name])} alt={name} loading="lazy" />}
+    </a>
+))}
+
+<script>
+    // A local fitting room: no selected file is uploaded or saved.
+    if (new URLSearchParams(location.search).get("decorate") === "1") {
+        const gate = document.querySelector<HTMLDialogElement>("#intro-gate");
+        const files = new Map<Element, string>();
+        gate?.querySelectorAll<HTMLAnchorElement>(".display-slot").forEach((slot) => {
+            slot.hidden = false;
+            slot.removeAttribute("href");
+            slot.setAttribute("role", "button");
+            slot.tabIndex = 0;
+            const picker = document.createElement("input");
+            picker.type = "file";
+            picker.accept = "image/png,image/jpeg,image/webp,image/avif";
+            slot.addEventListener("click", () => picker.click());
+            slot.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    picker.click();
+                }
+            });
+            picker.addEventListener("change", () => {
+                const file = picker.files?.[0];
+                if (!file) return;
+                const previous = files.get(slot);
+                if (previous) URL.revokeObjectURL(previous);
+                const image = new Image();
+                image.alt = slot.getAttribute("aria-label") ?? "";
+                image.src = URL.createObjectURL(file);
+                files.set(slot, image.src);
+                slot.replaceChildren(image);
+            });
+        });
+        gate?.addEventListener("close", () => {
+            for (const src of files.values()) URL.revokeObjectURL(src);
+            files.clear();
+        }, { once: true });
+    }
+</script>
+
+<style>
+    .display-slot {
+        position: absolute;
+        cursor: zoom-in;
+    }
+    .display-slot[role="button"] {
+        cursor: pointer;
+        outline: 1px dashed #ffedbc88;
+    }
+    .display-slot:hover, .display-slot:focus-visible {
+        outline: 2px solid #fff3d8;
+    }
+    .display-slot :global(img) {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: bottom;
+        filter: drop-shadow(1px 2px 2px #20161088);
+    }
+    .display-frame :global(img) {
+        object-position: center;
+    }
+</style>

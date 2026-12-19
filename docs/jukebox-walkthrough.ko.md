@@ -1,6 +1,6 @@
 # 코드로 따라가는 주크박스
 
-블로그 상단의 **Music** 버튼을 누르면 블로그가 오른쪽으로 밀리면서 음악 화면이 들어옵니다. ▶를 누른 뒤 왼쪽 위 화살표로 돌아가도 음악은 이어지고, 검색 옆 유리창에 제목이 오른쪽에서 왼쪽으로 흘러갑니다. **My World**를 켜면 같은 재생기를 비 오는 작업실에서 조작하게 됩니다.
+블로그 상단에서 **Home → About → Archive → Music** 탭을 고를 수 있습니다. 음악 화면에서 ▶를 누른 뒤 다른 탭으로 나가도 음악은 이어지고, Music 탭 옆 유리창에 제목이 오른쪽에서 왼쪽으로 흘러갑니다. **My World**를 켜면 같은 재생기를 비 오는 작업실에서 조작하게 됩니다.
 
 ## 버튼을 누른 뒤 코드에서 일어나는 일
 
@@ -11,16 +11,17 @@
 
 ## 화면은 바뀌는데 왜 음악은 안 끊길까요?
 
-- **블로그 안에서 페이지 이동:** [astro.config.mjs](../astro.config.mjs)의 `containers`를 보면 페이지 이동 때 Swup이 교체하는 영역은 `main`과 `#toc`입니다. [MainGridLayout.astro](../src/layouts/MainGridLayout.astro)에서 오디오는 두 영역 바깥에 있어요. 그래서 오디오를 새로 만들거나 재생 위치를 복구할 필요가 없습니다. 새로고침은 문서 전체를 새로 여는 동작이라 이와 달리 재생이 멈춥니다.
-- **두 화면이 함께 움직이는 이유:** [jukebox.css](../src/styles/jukebox.css)에서 음악 화면이 왼쪽에서 들어오는 동안 블로그 화면에는 오른쪽으로 이동하는 CSS 전환을 적용합니다. 화면의 위치만 바꾸므로 음악은 계속 재생됩니다. 파우치도 CSS로 구성했습니다. 뒷면 → 겹친 CD → 앞 CD → 반투명 앞면 순으로 놓고, 앞면 너비를 줄이면 오른쪽으로 나온 CD가 그 위로 보입니다.
-- **같은 DOM, 다시 실행되는 스크립트:** 빌드된 사이트에서는 페이지가 바뀔 때 스크립트가 다시 실행되는 경우도 있습니다. 창에 `data-jukebox-ready` 표시를 남겨 두면, 같은 버튼에 클릭 이벤트를 두 번 붙이지 않습니다. 이 표시가 없으면 클릭 한 번에 ‘일시 정지’ 다음 ‘재생’이 연달아 실행될 수 있어요.
+- **블로그 안에서 페이지 이동:** [astro.config.mjs](../astro.config.mjs)의 `containers`를 보면 페이지 이동 때 Swup이 교체하는 영역은 `#swup-container`와 `#toc`입니다. [MainGridLayout.astro](../src/layouts/MainGridLayout.astro)에서 상단바와 오디오는 두 영역 바깥에 있어요. 탭을 바꿔도 둘 다 새로 만들지 않습니다. 새로고침은 문서 전체를 새로 여는 동작이라 이와 달리 재생이 멈춥니다.
+- **탭 순서가 이동 방향을 정하는 이유:** [MainGridLayout.astro](../src/layouts/MainGridLayout.astro)는 상단 링크를 화면에 그려진 순서대로 읽습니다. 새 탭의 순번이 더 크면 [transition.css](../src/styles/transition.css)가 기존 화면을 왼쪽으로 보내고 다음 화면을 오른쪽에서 들여옵니다. 순번이 더 작으면 반대로 움직입니다. 상단바는 움직이는 영역에 속하지 않고, 현재 탭은 `aria-current`로 표시합니다.
+- **유리 파우치:** [jukebox.css](../src/styles/jukebox.css)에서 뒷면 → 겹친 CD → 앞 CD → 반투명 앞면 순으로 쌓습니다. 앞면 너비를 줄여 앞 CD의 오른쪽이 밖으로 나오게 했습니다.
+- **같은 DOM, 다시 실행되는 스크립트:** 빌드된 사이트에서는 페이지가 바뀔 때 스크립트가 다시 실행되는 경우도 있습니다. 플레이어에 `data-jukebox-ready` 표시를 남겨 두면, 같은 버튼에 클릭 이벤트를 두 번 붙이지 않습니다. 이 표시가 없으면 클릭 한 번에 ‘일시 정지’ 다음 ‘재생’이 연달아 실행될 수 있어요.
 - **My World 전환:** [jukebox.ts](../src/scripts/jukebox.ts)의 `setupMyWorld()`는 창에 `data-world` 속성을 붙이거나 뗍니다. [jukebox.css](../src/styles/jukebox.css)가 그 속성을 보고 같은 재생기를 전체 화면 작업실로 배치합니다. 오디오를 건드리지 않으므로 ON/OFF 전환도 음악을 끊지 않습니다.
 - **모바일 상단바:** [MainGridLayout.astro](../src/layouts/MainGridLayout.astro)의 스크롤 코드가 현재 위치와 직전 기준점을 비교합니다. 12px 미만의 작은 움직임은 무시하고, 아래로 충분히 움직이면 `navbar-collapsed`를 붙입니다. [main.css](../src/styles/main.css)는 이 클래스를 보고 바 전체를 위로 보내고 44px 높이의 손잡이만 남깁니다. 위로 스크롤하거나 손잡이를 누르면 바가 다시 열립니다.
 
 ## 직접 해 보기: 곡 한 개 추가하기
 
 1. 사이트에서 재생해도 되는 음원 파일을 [주크박스 미디어 폴더](../public/media/jukebox/)에 넣습니다. 예를 들어 `second-track.mp3`라는 이름을 사용합니다.
-2. [jukebox-tracks.ts](../src/jukebox-tracks.ts)의 배열 끝에 새 항목을 추가합니다. `src`는 브라우저 주소이므로 앞에 `public`을 붙이지 않습니다. 표지는 선택 항목입니다.
+2. [jukebox-tracks.ts](../src/jukebox-tracks.ts)의 배열 끝에 새 항목을 추가합니다. `src`는 브라우저 주소이므로 앞에 `public`을 붙이지 않습니다. 표지와 제작자(`artist`), 곡 길이(`duration`, 예: `"2:11"`)는 선택 항목입니다. 오른쪽 목록은 이 정보를 바로 표시하고, CD 아래 진행 바는 재생 파일을 읽은 후 실제 길이를 사용합니다.
 
    ```ts
    {

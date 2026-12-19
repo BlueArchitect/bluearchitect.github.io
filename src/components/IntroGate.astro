@@ -1,0 +1,180 @@
+---
+import { siteConfig } from "../config";
+import EntranceDisplay from "./EntranceDisplay.astro";
+import { url } from "../utils/url-utils";
+import "../styles/intro.css";
+---
+
+<dialog id="intro-gate" lang="ko" aria-label="블로그 입구" data-pagefind-ignore
+    data-hour="12" data-scene={url("/media/entrance-hall.webp")}>
+    <div class="entrance-frame">
+      <div class="entrance-pan">
+        <div class="entrance-room" inert>
+            <div class="entrance-art">
+                <div class="entrance-opening" aria-hidden="true"></div>
+                <div class="entrance-leaf" aria-hidden="true"></div>
+                <EntranceDisplay />
+                <div class="entrance-pipe" aria-hidden="true">
+                    <span class="pipe-jamb"></span>
+                    <span class="pipe-wall"></span>
+                    <span class="pipe-elbow"></span>
+                </div>
+            </div>
+            <div class="entrance-window" aria-hidden="true"></div>
+            <div class="entrance-rays" aria-hidden="true"></div>
+            <div class="entrance-reflection" aria-hidden="true"></div>
+            <button type="button" class="entrance-door" aria-label="문 열기" aria-describedby="entrance-location"></button>
+            <button type="button" class="entrance-dial" aria-label="시간과 목적지 바꾸기" aria-describedby="entrance-location">
+                <span class="entrance-wheel" aria-hidden="true"></span>
+                <span class="entrance-axle" aria-hidden="true"></span>
+                <span class="entrance-pointer" aria-hidden="true"></span>
+            </button>
+        </div>
+      </div>
+        <div class="entrance-title" aria-hidden="true">
+            <div class="entrance-mark"><i></i>{siteConfig.title}</div>
+        </div>
+    </div>
+    <div class="entrance-curtain entrance-top"></div>
+    <div class="entrance-curtain entrance-bottom">
+        <div class="entrance-caption">
+            <div id="entrance-location" role="status" aria-atomic="true"></div>
+            <p class="entrance-hint">오른쪽 다이얼을 눌러 시간을 바꾸세요. 문을 열면 음악이 시작됩니다.</p>
+        </div>
+    </div>
+    <button type="button" class="entrance-skip" autofocus>건너뛰기</button>
+</dialog>
+
+<script>
+    const gate = document.querySelector<HTMLDialogElement>("#intro-gate");
+    const storageKey = "bluearchitect:entered";
+
+    function startIntro(gate: HTMLDialogElement) {
+        const dial = gate.querySelector<HTMLButtonElement>(".entrance-dial")!;
+        const room = gate.querySelector<HTMLElement>(".entrance-room")!;
+        const pan = gate.querySelector<HTMLElement>(".entrance-pan")!;
+        const pointer = dial.querySelector<HTMLElement>(".entrance-pointer")!;
+        const door = gate.querySelector<HTMLButtonElement>(".entrance-door")!;
+        const caption = gate.querySelector<HTMLElement>("#entrance-location")!;
+        const hint = gate.querySelector<HTMLElement>(".entrance-hint")!;
+        const skip = gate.querySelector<HTMLButtonElement>(".entrance-skip")!;
+        const destinations = [
+            { hour: "12", name: "Home", ready: true },
+            { hour: "16", name: "만드는 중", ready: false },
+            { hour: "00", name: "만드는 중", ready: false },
+            { hour: "06", name: "만드는 중", ready: false },
+        ];
+        let turns = 0;
+        let leaving = false;
+        let idleTimer: number | undefined;
+        let interacted = false;
+        const instructions = hint.textContent;
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+        function updateRoom() {
+            const destination = destinations[turns % destinations.length];
+            gate.dataset.hour = destination.hour;
+            gate.style.setProperty("--rotation", `${turns * 90}deg`);
+            caption.textContent = `${destination.hour}:00　·　${destination.name}`;
+            hint.textContent = instructions;
+        }
+
+        function turnDial() {
+            if (leaving) return;
+            turns++;
+            updateRoom();
+            if (reducedMotion.matches) return;
+            pointer.animate(
+                [0, -17, 13, -8, 4, -2, 0].map(angle => ({ rotate: `${angle}deg` })),
+                { duration: 420, easing: "ease-out" },
+            );
+        }
+
+        function stopIdleTurns() {
+            interacted = true;
+            window.clearInterval(idleTimer);
+        }
+
+        function revealRoom() {
+            if (leaving || !room.inert) return;
+            room.inert = false;
+            if (!interacted && !reducedMotion.matches) {
+                idleTimer = window.setInterval(() => {
+                    if (!document.hidden) turnDial();
+                }, 5000);
+            }
+        }
+
+        function finish(playMusic: boolean) {
+            if (leaving) return;
+            leaving = true;
+            stopIdleTurns();
+            try {
+                localStorage.setItem(storageKey, "1");
+            } catch {
+                // Storage can be disabled. Entry should still work.
+            }
+            if (playMusic) document.dispatchEvent(new Event("intro:enter"));
+            gate.classList.add("entering");
+            window.setTimeout(() => {
+                gate.close();
+                document.querySelector<HTMLElement>("#tab-screen")?.focus({ preventScroll: true });
+            }, reducedMotion.matches ? 0 : 1150);
+        }
+
+        for (const event of ["pointerdown", "keydown", "click"]) {
+            gate.addEventListener(event, stopIdleTurns, { capture: true, once: true });
+        }
+
+        dial.addEventListener("click", turnDial);
+        door.addEventListener("click", () => {
+            if (leaving) return;
+            if (destinations[turns % destinations.length].ready) {
+                finish(true);
+            } else {
+                hint.textContent = "아직 만드는 중이에요. 노란색에 맞추면 Home으로 들어갑니다.";
+                dial.focus({ preventScroll: true });
+            }
+        });
+        skip.addEventListener("click", () => finish(false));
+        gate.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            finish(false);
+        });
+
+        gate.style.setProperty("--room-image", `url("${gate.dataset.scene}")`);
+        updateRoom();
+        const title = gate.querySelector<HTMLElement>(".entrance-title")!;
+        if (reducedMotion.matches) revealRoom();
+        else title.addEventListener("animationend", (event) => {
+            if (event.target === title) revealRoom();
+        });
+        reducedMotion.addEventListener("change", (event) => {
+            if (event.matches) {
+                stopIdleTurns();
+                revealRoom();
+            }
+        }, { once: true });
+        gate.showModal();
+        const centerRoom = () => {
+            pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
+        };
+        centerRoom();
+        const observer = new ResizeObserver(centerRoom);
+        observer.observe(pan);
+        gate.addEventListener("close", () => {
+            stopIdleTurns();
+            observer.disconnect();
+        }, { once: true });
+        document.documentElement.removeAttribute("data-intro-pending");
+    }
+
+    if (gate && !gate.hasAttribute("data-initialized")) {
+        gate.setAttribute("data-initialized", "");
+        if (document.documentElement.hasAttribute("data-intro-pending")) {
+            // Wait for the layout's scrollbar setup to finish moving body children.
+            if (document.readyState === "complete") startIntro(gate);
+            else document.addEventListener("DOMContentLoaded", () => startIntro(gate), { once: true });
+        }
+    }
+</script>

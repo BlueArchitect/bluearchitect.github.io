@@ -1,6 +1,7 @@
 ---
 import BackToTop from "@components/control/BackToTop.astro";
 import Footer from "@components/Footer.astro";
+import IntroGate from "@components/IntroGate.astro";
 import Jukebox from "@components/Jukebox.astro";
 import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
@@ -14,6 +15,7 @@ import {
 	BANNER_HEIGHT_EXTEND,
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
 } from "../constants/constants";
+import { pathsEqual, url } from "../utils/url-utils";
 import Layout from "./Layout.astro";
 
 interface Props {
@@ -23,6 +25,7 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	headings?: MarkdownHeading[];
+	music?: boolean;
 }
 
 const {
@@ -32,6 +35,7 @@ const {
 	lang,
 	setOGTypeArticle,
 	headings = [],
+	music = false,
 } = Astro.props;
 const hasBannerCredit =
 	siteConfig.banner.enable && siteConfig.banner.credit.enable;
@@ -44,8 +48,7 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
-<div class="blog-view-frame">
-<div id="blog-view">
+{pathsEqual(Astro.url.pathname, url("/")) && <IntroGate />}
 <div id="navbar-wrapper" class="navbar-autohide fixed top-0 left-0 right-0 z-50 pointer-events-none">
     <div class="navbar-reveal-zone absolute inset-x-0 top-0 max-w-[var(--page-width)] mx-auto" aria-hidden="true"></div>
     <div class="navbar-slide relative max-w-[var(--page-width)] px-0 md:px-4 mx-auto pointer-events-auto">
@@ -55,6 +58,9 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
         </button>
     </div>
 </div>
+<div class="blog-view-frame">
+<main id="tab-screen" class="transition-swup-screen" data-view={music ? "music" : "blog"} tabindex="-1">
+<div id="blog-view">
 <div id="top-row" class="z-40 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto">
 </div>
 
@@ -90,7 +96,7 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
 
             <SideBar class="mb-4 row-start-2 row-end-3 col-span-2 lg:row-start-1 lg:row-end-2 lg:col-span-1 lg:max-w-[17.5rem] onload-animation" headings={headings}></SideBar>
 
-            <main id="swup-container" class="transition-swup-fade col-span-2 lg:col-span-1 overflow-hidden">
+            <div id="swup-container" data-page-view={music ? "music" : "blog"} class="col-span-2 lg:col-span-1 overflow-hidden">
                 <div id="content-wrapper" class="onload-animation">
                     <!-- the overflow-hidden here prevent long text break the layout-->
                     <!-- make id different from windows.swup global property -->
@@ -99,7 +105,7 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
                         <Footer></Footer>
                     </div>
                 </div>
-            </main>
+            </div>
 
             <div class="footer col-span-2 onload-animation block lg:hidden">
                 <Footer></Footer>
@@ -118,7 +124,7 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
             {"toc-hide": siteConfig.banner.enable}]}
         >
             <div id="toc-inner-wrapper" class="fixed top-14 w-[var(--toc-width)] h-[calc(100vh_-_20rem)] overflow-y-scroll overflow-x-hidden hide-scrollbar">
-                <div id="toc" class="w-full h-full transition-swup-fade ">
+                <div id="toc" class="w-full h-full">
                     <div class="h-8 w-full"></div>
                     <TOC headings={headings}></TOC>
                     <div class="h-8 w-full"></div>
@@ -131,16 +137,20 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
     </div>
 </div>
 </div>
-</div>
 <Jukebox />
+</main>
+</div>
 </Layout>
 
 <script>
+    import { pathsEqual } from "../utils/url-utils";
+
     const wrapper = document.querySelector<HTMLElement>("#navbar-wrapper");
     const navbar = wrapper?.querySelector<HTMLElement>("#navbar");
     const handle = wrapper?.querySelector<HTMLButtonElement>(".navbar-handle");
+    const screen = document.querySelector<HTMLElement>("#tab-screen");
 
-    if (wrapper && navbar && handle && !wrapper.hasAttribute("data-navbar-ready")) {
+    if (wrapper && navbar && handle && screen && !wrapper.hasAttribute("data-navbar-ready")) {
         wrapper.setAttribute("data-navbar-ready", "");
         const desktopHover = matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)");
         let lastScroll = Math.max(0, window.scrollY);
@@ -163,8 +173,9 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
             );
             const keyboardFocus = navbar.contains(document.activeElement) &&
                 document.activeElement?.matches(":focus-visible");
-            const playerOpen = document.querySelector("#jukebox-dialog[open]");
-            setCollapsed(scroll > 24 && difference > 0 && !panelOpen && !keyboardFocus && !playerOpen);
+            const playerOpen = document.querySelector('#tab-screen[data-view="music"]');
+            const switchingTabs = document.documentElement.hasAttribute("data-tab-direction");
+            setCollapsed(scroll > 24 && difference > 0 && !panelOpen && !keyboardFocus && !playerOpen && !switchingTabs);
         }, { passive: true });
 
         desktopHover.addEventListener("change", () => {
@@ -174,7 +185,42 @@ const mainPanelTop = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEI
 
         handle.addEventListener("click", () => {
             setCollapsed(false);
-            navbar.querySelector("a")?.focus({ preventScroll: true });
+            (navbar.querySelector<HTMLElement>('[data-site-tab][aria-current="page"]') ??
+                navbar.querySelector<HTMLElement>("[data-site-tab]"))?.focus({ preventScroll: true });
         });
+
+        const tabs = [...navbar.querySelectorAll<HTMLAnchorElement>("[data-site-tab]")];
+        const indexOfTab = (address: string) => {
+            const path = new URL(address, location.origin).pathname;
+            return tabs.findIndex((tab) => pathsEqual(tab.pathname, path));
+        };
+        const syncTab = () => {
+            const content = document.querySelector<HTMLElement>("#swup-container");
+            screen.dataset.view = content?.dataset.pageView ?? "blog";
+            const active = indexOfTab(location.href);
+            tabs.forEach((tab, index) => {
+                if (index === active) tab.setAttribute("aria-current", "page");
+                else tab.removeAttribute("aria-current");
+            });
+        };
+        const clearDirection = () => {
+            document.documentElement.removeAttribute("data-tab-direction");
+        };
+        const setupTabNavigation = () => {
+            window.swup.hooks.on("visit:start", (visit: { from: { url: string }; to: { url: string } }) => {
+                clearDirection();
+                const from = indexOfTab(visit.from.url);
+                const to = indexOfTab(visit.to.url);
+                if (from >= 0 && to >= 0 && from !== to) {
+                    document.documentElement.dataset.tabDirection = to > from ? "forward" : "backward";
+                    setCollapsed(false);
+                }
+            });
+            window.swup.hooks.on("content:replace", syncTab);
+            window.swup.hooks.on("visit:end", clearDirection);
+            window.swup.hooks.on("visit:abort", clearDirection);
+        };
+        if (window.swup?.hooks) setupTabNavigation();
+        else document.addEventListener("swup:enable", setupTabNavigation, { once: true });
     }
 </script>

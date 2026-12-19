@@ -1,0 +1,562 @@
+html:has(#intro-gate[open]) {
+    overflow: hidden;
+}
+
+#intro-gate {
+    --title-duration: 1500ms;
+    --frame-height: min(75dvh, 78vw);
+    --bar-height: calc((100dvh - var(--frame-height)) / 2);
+    --light: 255 248 220;
+    --exposure: 1.09;
+    --temperature: 0.08;
+    --beam-x: 51%;
+    --beam-strength: 0.18;
+    --floor-x: 51%;
+    --floor-width: 23%;
+    --selection: #ffd469;
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color: #f3ecdb;
+    color-scheme: dark;
+    isolation: isolate;
+}
+
+html[data-intro-pending] #intro-gate:not([open]) {
+    display: block;
+    visibility: visible;
+    pointer-events: none;
+}
+
+html[data-intro-pending] #intro-gate:not([open]) .entrance-room,
+html[data-intro-pending] #intro-gate:not([open]) .entrance-caption,
+html[data-intro-pending] #intro-gate:not([open]) .entrance-skip {
+    visibility: hidden;
+}
+
+#intro-gate::backdrop {
+    background: transparent;
+}
+
+#intro-gate[data-hour="16"] {
+    --light: 255 157 83;
+    --exposure: 0.86;
+    --temperature: 0.34;
+    --beam-x: 18%;
+    --beam-strength: 0.32;
+    --floor-x: 25%;
+    --floor-width: 48%;
+    --selection: #9fcab3;
+}
+
+#intro-gate[data-hour="00"] {
+    --light: 145 186 246;
+    --exposure: 0.41;
+    --temperature: 0.56;
+    --beam-x: 45%;
+    --beam-strength: 0.055;
+    --floor-x: 44%;
+    --floor-width: 28%;
+    --selection: #ed9da8;
+}
+
+#intro-gate[data-hour="06"] {
+    --light: 255 204 156;
+    --exposure: 0.72;
+    --temperature: 0.19;
+    --beam-x: 83%;
+    --beam-strength: 0.26;
+    --floor-x: 76%;
+    --floor-width: 45%;
+    --selection: #bfc1cb;
+}
+
+.entrance-frame,
+.entrance-curtain {
+    position: absolute;
+    inset-inline: 0;
+    overflow: hidden;
+    background: #060709;
+}
+
+.entrance-frame {
+    top: var(--bar-height);
+    height: var(--frame-height);
+    display: grid;
+    place-items: center;
+    grid-template-columns: 100%;
+}
+
+.entrance-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--room-image) center / cover;
+    filter: blur(24px) brightness(0.46);
+}
+
+.entrance-pan {
+    position: absolute;
+    inset: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+.entrance-room {
+    position: relative;
+    width: calc(var(--frame-height) * 1942 / 809);
+    height: var(--frame-height);
+    margin-inline: auto;
+    isolation: isolate;
+    background: #121620;
+}
+
+.entrance-art,
+.entrance-art::after,
+.entrance-rays,
+.entrance-title {
+    position: absolute;
+    inset: 0;
+}
+
+.entrance-art {
+    background: var(--room-image) center / 100% 100% no-repeat;
+    filter: brightness(var(--exposure));
+    transition: filter 900ms ease 100ms;
+    perspective: 1600px;
+}
+
+.entrance-art::after {
+    content: "";
+    background-color: rgb(var(--light));
+    mix-blend-mode: color;
+    opacity: var(--temperature);
+    transition: background-color 800ms, opacity 800ms;
+    pointer-events: none;
+}
+
+/* These coordinates match the 1942 × 809 painting, not the browser viewport. */
+.entrance-door,
+.entrance-leaf,
+.entrance-opening {
+    position: absolute;
+    left: 43.87%;
+    top: 36.34%;
+    width: 11.74%;
+    height: 45.12%;
+}
+
+.entrance-opening {
+    background: linear-gradient(#d1e3eb, #fff9df 65%, #e9ce9e);
+    visibility: hidden;
+}
+
+.entrance-leaf {
+    visibility: hidden;
+    background: var(--room-image) 49.71% 66.22% / 851.75% 221.64% no-repeat;
+    transform-origin: left center;
+    transition: transform 800ms ease-in;
+}
+
+.entrance-door {
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+}
+
+.entrance-door::after {
+    content: "";
+    position: absolute;
+    left: 94.5%;
+    top: 52%;
+    width: 12%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px solid transparent;
+    transition: border-color 200ms, transform 200ms;
+}
+
+.entrance-door:hover::after,
+.entrance-door:focus-visible::after {
+    border-color: #fff2ce;
+    transform: translate(-50%, -50%) scale(1.2);
+}
+
+.entrance-window,
+.entrance-rays,
+.entrance-reflection {
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background-color: rgb(var(--light));
+    transition: background-color 650ms, opacity 650ms;
+}
+
+.entrance-window {
+    position: absolute;
+    left: 44.25%;
+    top: 23.85%;
+    width: 11.08%;
+    height: 11.1%;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    opacity: 0.36;
+    box-shadow: 0 0 5vw 1vw rgb(var(--light) / 0.6);
+    transition: background-color 650ms, box-shadow 650ms, opacity 650ms;
+}
+
+#intro-gate[data-hour="00"] .entrance-window {
+    opacity: 0.17;
+}
+
+.entrance-rays {
+    opacity: var(--beam-strength);
+    mask-image: linear-gradient(transparent 24%, #000 36%, #0006 83%, transparent);
+    background: none;
+    filter: blur(9px);
+}
+
+.entrance-rays::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(45% 31%, 54% 31%, calc(var(--beam-x) + 18%) 100%, calc(var(--beam-x) - 18%) 100%);
+    background: rgb(var(--light));
+    transition: clip-path 950ms ease 130ms, background-color 750ms;
+}
+
+.entrance-reflection {
+    position: absolute;
+    top: 94%;
+    left: var(--floor-x);
+    width: var(--floor-width);
+    height: 10%;
+    opacity: calc(var(--beam-strength) * 2);
+    transform: translateX(-50%);
+    mask-image: radial-gradient(ellipse, black, transparent 70%);
+    transition: left 1s ease 220ms, width 1s ease 220ms, opacity 850ms, background-color 800ms;
+}
+
+.entrance-pipe {
+    position: absolute;
+    left: 56.1%;
+    top: 44.5%;
+    width: 11.5%;
+    height: 1.5%;
+    filter: drop-shadow(1px 3px 2px #190e09bc);
+    pointer-events: none;
+}
+
+.entrance-pipe span {
+    position: absolute;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(#271b18, #a78062 18%, #e5c9ac 31%, #86543b 49%, #432b22 75%, #231912);
+    box-shadow: inset 0 0 1px #120a07;
+}
+
+.pipe-jamb {
+    left: -3%;
+    width: 41%;
+    transform-origin: right;
+    transform: rotate(-21deg);
+}
+
+.pipe-jamb::after {
+    content: "";
+    position: absolute;
+    inset: -60% 89% -60% -6%;
+    border-radius: 50%;
+    background: linear-gradient(112deg, #38251b, #b68961 26%, #59381d 53%, #211914);
+    box-shadow: -1px 1px 1px #160e0c;
+}
+
+.pipe-wall {
+    left: 35%;
+    width: 45%;
+}
+
+.pipe-elbow {
+    left: 77%;
+    width: 40%;
+    transform-origin: left;
+    transform: rotate(-51deg);
+}
+
+.entrance-pipe span::before {
+    content: "";
+    position: absolute;
+    inset: -15% auto -15% 5%;
+    width: 12%;
+    border-radius: 16%;
+    background: linear-gradient(#24180f, #e1d2a7 30%, #91613d 50%, #382822 80%);
+    box-shadow: 1px 0 1px #21140c;
+}
+
+.entrance-dial {
+    position: absolute;
+    left: 67.7%;
+    top: 35%;
+    width: 7.5%;
+    min-width: 46px;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: linear-gradient(105deg, #634126, #c9965e 18%, #3f281c 29%, #956741 65%, #422816 92%);
+    box-shadow: 0 1px 0 #c59661, 1px 3px 0 #4f3121, 3px 7px 7px #160b07aa;
+    cursor: pointer;
+    transition: filter 220ms;
+    filter: brightness(max(0.7, var(--exposure)));
+}
+
+.entrance-dial:hover {
+    filter: brightness(1.2);
+}
+
+.entrance-wheel {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+        repeating-conic-gradient(from -45deg, #251710a1 0deg 1deg, #eac68f77 1deg 2deg, transparent 2deg 90deg),
+        repeating-radial-gradient(circle, #ffd5aa15 0 0.45px, #25171516 0.75px 1px, transparent 1.2px 2px),
+        conic-gradient(from -45deg, #b44454, #d55c68 13%, #953843 25%, #28604d 25%, #417960 40%, #254f44 50%, #c9962f 50%, #e5bf54 63%, #ac7830 75%, #373336 75%, #564e4e 87%, #262932);
+    box-shadow: inset 0 -2px 2px #4e2e1b99, inset 0 1px 1px #fff4ca;
+    transform: rotate(calc(180deg + var(--rotation)));
+    transition: transform 390ms cubic-bezier(.19, 1.56, .38, .94);
+    pointer-events: none;
+}
+
+.entrance-dial::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+        radial-gradient(circle, transparent 63%, #4f322841 65%, #efc5829c 68%, #61391d 70%),
+        repeating-conic-gradient(from 0deg, #3e241214 0deg, transparent 58deg, #f8d9a133 81deg, #fff4d6c7 88deg, #e0b97c62 92deg, transparent 106deg, #301e172e 159deg, #3e241214 180deg),
+        linear-gradient(145deg, #fff0ce33, transparent 36%, #49201820 70%, #24150946);
+    box-shadow: inset 0 1px 1px #ffe6ad, inset 0 -1px 2px #271c19bf;
+    pointer-events: none;
+}
+
+.entrance-axle {
+    position: absolute;
+    z-index: 1;
+    inset: 44%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 25%, #ffebc4 0 5%, #ad794d 22%, #573220 43%, #261a16 56%, #bb8657 69%, #352212 72%);
+    box-shadow: 0 1px 2px #22160dbf;
+    pointer-events: none;
+}
+
+.entrance-pointer {
+    position: absolute;
+    z-index: 1;
+    top: -29%;
+    left: 44%;
+    width: 12%;
+    height: 54%;
+    transform-origin: 50% 12%;
+    filter: drop-shadow(1px 2px 1px #1e100acd);
+    pointer-events: none;
+}
+
+.entrance-pointer::before,
+.entrance-pointer::after {
+    content: "";
+    position: absolute;
+    background: linear-gradient(90deg, #211b1b 5%, #615048 24%, #efddbf 43%, #83786c 51%, #3a3230 67%, #1a1514 84%, #7e6350);
+}
+
+.entrance-pointer::before {
+    inset: 0 22% 25%;
+    border-radius: 80% 80% 0 0 / 23% 23% 0 0;
+    clip-path: polygon(0 0, 100% 0, 82% 100%, 21% 100%);
+}
+
+.entrance-pointer::after {
+    inset: 54% -14% 0;
+    clip-path: polygon(50% 0, 67% 18%, 100% 27%, 72% 38%, 50% 100%, 28% 38%, 0 27%, 33% 18%);
+}
+
+#intro-gate button:focus-visible {
+    outline: 2px solid #fff3d8;
+    outline-offset: 4px;
+}
+
+.entrance-title {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse, #f4f5ec, #cedbdd);
+    color: #1b4356;
+    pointer-events: none;
+}
+
+#intro-gate[open] .entrance-title {
+    animation: entrance-title-out var(--title-duration) both;
+}
+
+.entrance-mark {
+    display: flex;
+    align-items: center;
+    gap: 0.42em;
+    font: italic 600 clamp(1.75rem, 5vw, 5rem)/1 Georgia, serif;
+    letter-spacing: -0.06em;
+}
+
+#intro-gate[open] .entrance-mark {
+    animation: entrance-mark-in var(--title-duration) both;
+}
+
+.entrance-mark i {
+    width: 0.75em;
+    height: 0.75em;
+    transform: rotate(45deg);
+    border: 0.06em solid;
+    background: linear-gradient(135deg, #1b4356 48%, transparent 49%);
+    box-shadow: inset 0 0 0 0.08em #e1eaeb;
+}
+
+.entrance-curtain {
+    height: var(--bar-height);
+    transition: transform 750ms cubic-bezier(.65, 0, .2, 1) 380ms;
+}
+
+.entrance-curtain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#b6d6de55, transparent 73%);
+}
+
+#intro-gate[open] .entrance-curtain::before {
+    animation: entrance-title-out var(--title-duration) both;
+}
+
+.entrance-top {
+    top: 0;
+}
+
+.entrance-top::before {
+    transform: rotate(180deg);
+}
+
+.entrance-bottom {
+    bottom: 0;
+    display: grid;
+    place-items: center;
+}
+
+.entrance-caption {
+    text-align: center;
+    text-wrap: balance;
+    word-break: keep-all;
+    padding-inline: 1rem;
+}
+
+#intro-gate[open] .entrance-caption {
+    animation: entrance-caption-in 450ms var(--title-duration) both;
+}
+
+#entrance-location {
+    font-size: clamp(0.9rem, 1.5vw, 1.18rem);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: var(--selection);
+}
+
+.entrance-hint,
+.entrance-skip {
+    color: #bbb8b3;
+    font-size: 0.88rem;
+}
+
+.entrance-hint {
+    margin-top: 0.3rem;
+}
+
+.entrance-skip {
+    position: absolute;
+    top: max(0.3rem, env(safe-area-inset-top));
+    right: 1rem;
+    padding: 0.8rem;
+}
+
+.entrance-skip:hover {
+    color: white;
+}
+
+#intro-gate.entering {
+    pointer-events: none;
+}
+
+.entering .entrance-leaf {
+    visibility: visible;
+    transform: rotateY(-92deg);
+}
+
+.entering .entrance-opening {
+    visibility: visible;
+}
+
+.entering .entrance-frame {
+    opacity: 0;
+    transition: opacity 600ms ease 420ms;
+}
+
+.entering .entrance-top {
+    transform: translateY(-100%);
+}
+
+.entering .entrance-bottom {
+    transform: translateY(100%);
+}
+
+.entering .entrance-skip {
+    visibility: hidden;
+}
+
+@keyframes entrance-mark-in {
+    0%, 90%, 100% { opacity: 0; }
+    28%, 65% { opacity: 1; }
+}
+
+@keyframes entrance-title-out {
+    0%, 72% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes entrance-caption-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (max-height: 480px) {
+    #intro-gate { --frame-height: 62dvh; }
+    .entrance-hint { margin: 0; font-size: 0.78rem; }
+}
+
+@media (max-height: 360px) {
+    .entrance-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #intro-gate[open] *, #intro-gate[open] *::before {
+        animation: none;
+        transition: none;
+    }
+
+    .entrance-title, .entrance-curtain::before { display: none; }
+    #intro-gate[open] .entrance-caption { animation: none; }
+}

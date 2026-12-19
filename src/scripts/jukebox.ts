@@ -1,18 +1,26 @@
-function setupJukebox(dialog: HTMLDialogElement, launcher: HTMLButtonElement) {
-	const audio = dialog.querySelector("audio")!;
-	const tracks = Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-track]"));
-	const tickerTitle = launcher.querySelector<HTMLElement>("[data-ticker-title]")!;
-	const previous = dialog.querySelector<HTMLButtonElement>("[data-previous]")!;
-	const next = dialog.querySelector<HTMLButtonElement>("[data-next]")!;
-	const playback = dialog.querySelector<HTMLButtonElement>("[data-play]")!;
-	const playIcon = dialog.querySelector<HTMLElement>("[data-play-icon]")!;
-	const pauseIcon = dialog.querySelector<HTMLElement>("[data-pause-icon]")!;
-	const seek = dialog.querySelector<HTMLInputElement>("[data-seek]")!;
-	const elapsed = dialog.querySelector<HTMLElement>("[data-elapsed]")!;
-	const duration = dialog.querySelector<HTMLElement>("[data-duration]")!;
-	const disc = dialog.querySelector<HTMLElement>("[data-disc]")!;
-	const discCover = dialog.querySelector<HTMLImageElement>("[data-disc-cover]")!;
-	const playerStatus = dialog.querySelector<HTMLElement>("[data-player-status]")!;
+function setupJukebox(player: HTMLElement, launcher: HTMLAnchorElement) {
+	const ticker = launcher.querySelector<HTMLElement>("[data-ticker]")!;
+	const audio = player.querySelector("audio")!;
+	const tracks = Array.from(
+		player.querySelectorAll<HTMLButtonElement>("[data-track]"),
+	);
+	const tickerTitle = launcher.querySelector<HTMLElement>(
+		"[data-ticker-title]",
+	)!;
+	const previous = player.querySelector<HTMLButtonElement>("[data-previous]")!;
+	const next = player.querySelector<HTMLButtonElement>("[data-next]")!;
+	const playback = player.querySelector<HTMLButtonElement>("[data-play]")!;
+	const playIcon = player.querySelector<HTMLElement>("[data-play-icon]")!;
+	const pauseIcon = player.querySelector<HTMLElement>("[data-pause-icon]")!;
+	const seek = player.querySelector<HTMLInputElement>("[data-seek]")!;
+	const elapsed = player.querySelector<HTMLElement>("[data-elapsed]")!;
+	const duration = player.querySelector<HTMLElement>("[data-duration]")!;
+	const disc = player.querySelector<HTMLElement>("[data-disc]")!;
+	const discCover =
+		player.querySelector<HTMLImageElement>("[data-disc-cover]")!;
+	const playerStatus = player.querySelector<HTMLElement>(
+		"[data-player-status]",
+	)!;
 	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	let trackIndex = 0;
 	let playbackRequest = 0;
@@ -34,13 +42,18 @@ function setupJukebox(dialog: HTMLDialogElement, launcher: HTMLButtonElement) {
 		seek.max = canSeek ? String(audio.duration) : "0";
 		seek.value = canSeek ? String(audio.currentTime) : "0";
 		elapsed.textContent = formatTime(audio.currentTime);
-		duration.textContent = canSeek ? formatTime(audio.duration) : "–:––";
-		seek.setAttribute("aria-valuetext", `${elapsed.textContent} / ${duration.textContent}`);
+		duration.textContent = canSeek
+			? formatTime(audio.duration)
+			: (tracks[trackIndex].dataset.trackDuration ?? "–:––");
+		seek.setAttribute(
+			"aria-valuetext",
+			`${elapsed.textContent} / ${duration.textContent}`,
+		);
 	}
 
 	function syncPlayback() {
 		const playing = !audio.paused && !audio.ended;
-		dialog.toggleAttribute("data-playing", playing);
+		player.toggleAttribute("data-playing", playing);
 		launcher.toggleAttribute("data-playing", playing);
 		playback.setAttribute("aria-label", playing ? "Pause" : "Play");
 		playIcon.hidden = playing;
@@ -63,6 +76,7 @@ function setupJukebox(dialog: HTMLDialogElement, launcher: HTMLButtonElement) {
 
 		const title = track.dataset.title ?? "";
 		tickerTitle.textContent = title;
+		ticker.hidden = !title;
 		launcher.setAttribute("aria-label", `Music: ${title}`);
 	}
 
@@ -96,14 +110,21 @@ function setupJukebox(dialog: HTMLDialogElement, launcher: HTMLButtonElement) {
 	function selectTrack(index: number, autoplay: boolean) {
 		if (index < 0 || index >= tracks.length) return;
 		if (index !== trackIndex || !audio.getAttribute("src") || audio.error) {
-			if (index !== trackIndex && !reduceMotion.matches && dialog.open) {
+			if (
+				index !== trackIndex &&
+				!reduceMotion.matches &&
+				player.getClientRects().length > 0
+			) {
 				outgoingDisc?.remove();
 				disc.getAnimations().forEach((animation) => animation.cancel());
 				const ejected = disc.cloneNode(true) as HTMLElement;
 				outgoingDisc = ejected;
 				disc.before(ejected);
 				ejected.animate(
-					[{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(45%)", opacity: 0 }],
+					[
+						{ transform: "translateX(0)", opacity: 1 },
+						{ transform: "translateX(45%)", opacity: 0 },
+					],
 					{ duration: 240, easing: "ease-in", fill: "forwards" },
 				).onfinish = () => ejected.remove();
 				disc.animate(
@@ -119,11 +140,18 @@ function setupJukebox(dialog: HTMLDialogElement, launcher: HTMLButtonElement) {
 		if (autoplay) void playTrack();
 	}
 
-	launcher.addEventListener("click", () => dialog.showModal());
-	dialog.querySelector("[data-jukebox-close]")?.addEventListener("click", () => dialog.close());
-	previous.addEventListener("click", () => selectTrack(trackIndex - 1, !audio.paused));
-	next.addEventListener("click", () => selectTrack(trackIndex + 1, !audio.paused));
-	tracks.forEach((track, index) => track.addEventListener("click", () => selectTrack(index, true)));
+	previous.addEventListener("click", () =>
+		selectTrack(trackIndex - 1, !audio.paused),
+	);
+	next.addEventListener("click", () =>
+		selectTrack(trackIndex + 1, !audio.paused),
+	);
+	tracks.forEach((track, index) =>
+		track.addEventListener("click", () => selectTrack(index, true)),
+	);
+	document.addEventListener("intro:enter", () => {
+		if (audio.paused) selectTrack(trackIndex, true);
+	});
 
 	playback.addEventListener("click", () => {
 		if (audio.paused || audio.ended) {
@@ -150,19 +178,23 @@ function setupJukebox(dialog: HTMLDialogElement, launcher: HTMLButtonElement) {
 		showPlayerStatus("Audio could not load. Press Play to retry.");
 		syncPlayback();
 	});
-	discCover.addEventListener("error", () => { discCover.hidden = true; });
+	discCover.addEventListener("error", () => {
+		discCover.hidden = true;
+	});
 }
 
-function setupMyWorld(dialog: HTMLDialogElement) {
-	const toggle = dialog.querySelector<HTMLButtonElement>("[data-world-toggle]")!;
-	const mode = dialog.querySelector<HTMLElement>("[data-world-state]")!;
-	const room = dialog.querySelector<HTMLImageElement>("[data-room]")!;
-	const loading = dialog.querySelector<HTMLElement>("[data-room-loading]")!;
-	const error = dialog.querySelector<HTMLElement>("[data-room-error]")!;
+function setupMyWorld(player: HTMLElement) {
+	const toggle = player.querySelector<HTMLButtonElement>(
+		"[data-world-toggle]",
+	)!;
+	const mode = player.querySelector<HTMLElement>("[data-world-state]")!;
+	const room = player.querySelector<HTMLImageElement>("[data-room]")!;
+	const loading = player.querySelector<HTMLElement>("[data-room-loading]")!;
+	const error = player.querySelector<HTMLElement>("[data-room-error]")!;
 	let roomState: "idle" | "loading" | "ready" | "error" = "idle";
 
 	function syncRoom() {
-		const enabled = dialog.hasAttribute("data-world");
+		const enabled = player.hasAttribute("data-world");
 		toggle.setAttribute("aria-pressed", String(enabled));
 		mode.textContent = enabled ? "ON" : "OFF";
 		room.hidden = !enabled || roomState !== "ready";
@@ -171,7 +203,7 @@ function setupMyWorld(dialog: HTMLDialogElement) {
 	}
 
 	toggle.addEventListener("click", () => {
-		const enabled = dialog.toggleAttribute("data-world");
+		const enabled = player.toggleAttribute("data-world");
 		if (enabled && roomState === "idle" && room.dataset.src) {
 			roomState = "loading";
 			room.src = room.dataset.src;
@@ -188,10 +220,10 @@ function setupMyWorld(dialog: HTMLDialogElement) {
 	});
 }
 
-const dialog = document.querySelector<HTMLDialogElement>("#jukebox-dialog");
-const launcher = document.querySelector<HTMLButtonElement>("#jukebox-launch");
-if (dialog && launcher && !dialog.hasAttribute("data-jukebox-ready")) {
-	dialog.setAttribute("data-jukebox-ready", "");
-	setupJukebox(dialog, launcher);
-	setupMyWorld(dialog);
+const player = document.querySelector<HTMLElement>("#jukebox-view");
+const launcher = document.querySelector<HTMLAnchorElement>("#jukebox-launch");
+if (player && launcher && !player.hasAttribute("data-jukebox-ready")) {
+	player.setAttribute("data-jukebox-ready", "");
+	setupJukebox(player, launcher);
+	setupMyWorld(player);
 }
