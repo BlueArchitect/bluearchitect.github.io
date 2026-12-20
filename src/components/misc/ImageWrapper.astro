@@ -29,9 +29,10 @@ const isPublic = src.startsWith("/");
 // biome-ignore lint/suspicious/noImplicitAnyLet: <check later>
 let img;
 if (isLocal) {
-	const files = import.meta.glob<ImageMetadata>("../../**", {
-		import: "default",
-	});
+	const files = import.meta.glob<ImageMetadata>(
+		"../../**/*.{[jJ][pP][eE][gG],[jJ][pP][gG],[pP][nN][gG],[tT][iI][fF][fF],[wW][eE][bB][pP],[gG][iI][fF],[sS][vV][gG],[aA][vV][iI][fF]}",
+		{ import: "default" },
+	);
 	let normalizedPath = path
 		.normalize(path.join("../../", basePath, src))
 		.replace(/\\/g, "/");
