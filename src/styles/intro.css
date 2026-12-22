@@ -25,7 +25,7 @@ html:has(#intro-gate[open]) {
     padding: 0;
     border: 0;
     overflow: hidden;
-    background: transparent;
+    background: #060709;
     color: #f3ecdb;
     color-scheme: dark;
     isolation: isolate;
@@ -46,6 +46,8 @@ html[data-intro-pending] #intro-gate:not([open]) .entrance-skip {
 #intro-gate::backdrop {
     background: transparent;
 }
+
+#intro-gate.entering { background: transparent; }
 
 #intro-gate[data-hour="16"] {
     --light: 255 157 83;
@@ -115,7 +117,7 @@ html[data-intro-pending] #intro-gate:not([open]) .entrance-skip {
 
 .entrance-room {
     position: relative;
-    width: calc(var(--frame-height) * 1942 / 809);
+    width: calc(var(--frame-height) * var(--hall-ratio));
     height: var(--frame-height);
     margin-inline: auto;
     isolation: isolate;

@@ -1,105 +1,103 @@
 ---
+import { hall, position, outfit, type Catalog } from "../archive/layout";
+import published from "../archive/catalog.json";
 import { url } from "../utils/url-utils";
-
-// Source coordinates are in pixels of the 1942 × 809 hall painting.
-const frames = Array.from({ length: 9 }, (_, index) => ({
-    name: `액자 ${index + 1}`,
-    x: 187 + (index % 3) * 146,
-    y: 71 + Math.floor(index / 3) * 162,
-    width: 90,
-    height: 111,
-}));
-const wardrobe = [
-    { name: "옷", x: 1470, y: 242, width: 244, height: 389 },
-    { name: "모자", x: 1736, y: 166, width: 120, height: 103 },
-    { name: "인형 1", x: 1736, y: 283, width: 120, height: 119 },
-    { name: "인형 2", x: 1736, y: 411, width: 120, height: 103 },
-    { name: "인형 3", x: 1736, y: 528, width: 120, height: 107 },
-    { name: "신발", x: 1475, y: 665, width: 368, height: 68 },
-];
-
-// Add public image paths here, e.g. "액자 1": "/media/award.webp".
-const decorations: Record<string, string> = {};
+import "../styles/archive.css";
+const catalog: Catalog = published;
+const look = outfit(catalog, 0);
 ---
-
-{[...frames, ...wardrobe].map(({ name, x, y, width, height }, index) => (
-    <a
-        class:list={["display-slot", { "display-frame": index < frames.length }]}
-        style={{
-            left: `${100 * x / 1942}%`,
-            top: `${100 * y / 809}%`,
-            width: `${100 * width / 1942}%`,
-            height: `${100 * height / 809}%`,
-        }}
-        href={decorations[name] ? url(decorations[name]) : undefined}
-        hidden={!decorations[name]}
-        target="_blank"
-        rel="noopener"
-        aria-label={name}
-    >
-        {decorations[name] && <img src={url(decorations[name])} alt={name} loading="lazy" />}
-    </a>
+{hall.frames.map((rect, i) => (
+    <button type="button" class="hall-object" data-frame={i} data-title={catalog.frames[i]?.title} style={position(rect)}
+        aria-label={`액자 ${i+1} · ${catalog.frames[i]?.title || "빈 액자"}`}>
+        {catalog.frames[i]?.image && <img alt="" src={catalog.frames[i].image} />}
+    </button>
 ))}
+<img class="hall-shelves" style={position(hall.shelves)} alt="" src={url("/media/wardrobe-shelves.webp")} />
+{hall.slots.map((rect, i) => <img alt="" class="hall-garment" data-garment={i} hidden={!look[i]} style={position(rect)} src={look[i]?.image} />)}
+<button type="button" class="hall-object" data-frame="-1" style={position(hall.cabinet)} aria-label="옷장 열기"></button>
 
 <script>
-    // A local fitting room: no selected file is uploaded or saved.
-    if (new URLSearchParams(location.search).get("decorate") === "1") {
-        const gate = document.querySelector<HTMLDialogElement>("#intro-gate");
-        const files = new Map<Element, string>();
-        gate?.querySelectorAll<HTMLAnchorElement>(".display-slot").forEach((slot) => {
-            slot.hidden = false;
-            slot.removeAttribute("href");
-            slot.setAttribute("role", "button");
-            slot.tabIndex = 0;
-            const picker = document.createElement("input");
-            picker.type = "file";
-            picker.accept = "image/png,image/jpeg,image/webp,image/avif";
-            slot.addEventListener("click", () => picker.click());
-            slot.addEventListener("keydown", (event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    picker.click();
-                }
-            });
-            picker.addEventListener("change", () => {
-                const file = picker.files?.[0];
-                if (!file) return;
-                const previous = files.get(slot);
-                if (previous) URL.revokeObjectURL(previous);
+    import { openArchive } from "../archive/mount";
+    import { outfit, type Catalog } from "../archive/layout";
+    const dialog = document.querySelector<HTMLDialogElement>("#hall-archive");
+    const gate = dialog?.closest<HTMLDialogElement>("#intro-gate");
+    if (dialog && gate && !dialog.dataset.ready) {
+        dialog.dataset.ready = "true";
+        const studioLink = import.meta.env.DEV && new URLSearchParams(location.search).get("decorate") === "1";
+        if (studioLink && location.hash) {
+            sessionStorage.setItem("hall-key", location.hash.slice(1));
+            history.replaceState({...history.state, url:location.pathname+location.search}, "", location.pathname+location.search);
+        }
+        const editing = import.meta.env.DEV && (studioLink || !!sessionStorage.getItem("hall-key"));
+        function displayDraft(data:Catalog) {
+            const worn = outfit(data,0);
+            gate?.querySelectorAll<HTMLButtonElement>("[data-frame]:not([data-frame='-1'])").forEach(button => {
+                const record = data.frames[Number(button.dataset.frame)];
                 const image = new Image();
-                image.alt = slot.getAttribute("aria-label") ?? "";
-                image.src = URL.createObjectURL(file);
-                files.set(slot, image.src);
-                slot.replaceChildren(image);
+                image.alt = "";
+                button.replaceChildren();
+                if (record?.image) {
+                    image.src = record.image;
+                    button.append(image);
+                }
+                button.dataset.title=record?.title || "";
             });
+            gate?.querySelectorAll<HTMLImageElement>("[data-garment]").forEach(image => {
+                const item = worn[Number(image.dataset.garment)];
+                image.hidden = !item;
+                if (item) image.src = item.image;
+                else image.removeAttribute("src");
+            });
+            document.dispatchEvent(new Event("hall:language"));
+        }
+        if (import.meta.env.DEV && editing) {
+            document.addEventListener("hall:saved", event => displayDraft((event as CustomEvent<Catalog>).detail));
+            import("../archive/studio").then(({request})=>request("load")).then(displayDraft).catch(()=>{});
+        }
+        gate.querySelectorAll<HTMLButtonElement>(".hall-object").forEach(button => {
+            button.onclick = () => {
+                if (dialog.open) return;
+                const frame = Number(button.dataset.frame);
+                gate.style.setProperty("--focus-x", frame < 0 ? "85%" : "20%");
+                let depth = 0;
+                let detail: (() => void) | undefined;
+                function push(back?: () => void) {
+                    detail = back;
+                    history.pushState({...history.state, hallDepth: ++depth}, "");
+                }
+                function back() { history.back(); }
+                function escape(event:KeyboardEvent) {
+                    if (event.key !== "Escape") return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const dismiss=dialog?.querySelector<HTMLButtonElement>(".revision-log header button");
+                    if(dismiss) { dismiss.click(); return; }
+                    if (!event.repeat) back();
+                }
+                function pop() {
+                    depth--;
+                    if (depth === 1 && detail && history.state?.hallDepth === 1) {
+                        detail();
+                        detail = undefined;
+                    } else dialog!.close();
+                }
+                const dispose = openArchive(dialog, {frame, editing, push, back});
+                push();
+                window.addEventListener("popstate", pop);
+                window.addEventListener("keydown", escape, true);
+                dialog.oncancel = e => {
+                    if (e.target !== dialog) return;
+                    e.preventDefault();
+                    back();
+                };
+                dialog.onclose = () => {
+                    window.removeEventListener("popstate", pop);
+                    window.removeEventListener("keydown", escape, true);
+                    dispose();
+                    button.focus({preventScroll:true});
+                };
+                dialog.showModal();
+            };
         });
-        gate?.addEventListener("close", () => {
-            for (const src of files.values()) URL.revokeObjectURL(src);
-            files.clear();
-        }, { once: true });
     }
 </script>
-
-<style>
-    .display-slot {
-        position: absolute;
-        cursor: zoom-in;
-    }
-    .display-slot[role="button"] {
-        cursor: pointer;
-        outline: 1px dashed #ffedbc88;
-    }
-    .display-slot:hover, .display-slot:focus-visible {
-        outline: 2px solid #fff3d8;
-    }
-    .display-slot :global(img) {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        object-position: bottom;
-        filter: drop-shadow(1px 2px 2px #20161088);
-    }
-    .display-frame :global(img) {
-        object-position: center;
-    }
-</style>

@@ -52,6 +52,10 @@ const tabs = [
             })}
         </nav>
         <div class="col-start-2 row-start-1 flex shrink-0 items-center gap-0.5">
+            <button type="button" id="hall-launch" data-entrance={url('/') + '?intro=1'} aria-label="현관으로 · Entrance" title="현관으로 · Entrance"
+               class="btn-plain scale-animation rounded-lg w-9 h-11">
+                <Icon name="fa6-solid:door-open" class="text-[1.1rem]" />
+            </button>
             {externalLinks.map((link) => (
                 <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={link.name}
                    class="btn-plain scale-animation !hidden md:!flex rounded-lg w-9 h-11">
@@ -86,6 +90,11 @@ function switchTheme() {
 }
 
 function loadButtonScript() {
+    const entrance = document.querySelector<HTMLButtonElement>("#hall-launch");
+    if (entrance?.dataset.entrance) {
+        const address = entrance.dataset.entrance;
+        entrance.onclick = () => location.assign(address);
+    }
     let switchBtn = document.getElementById("scheme-switch");
     if (switchBtn) {
         switchBtn.onclick = function () {
