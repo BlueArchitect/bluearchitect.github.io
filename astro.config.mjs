@@ -26,6 +26,7 @@ import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-cop
 
 // https://astro.build/config
 export default defineConfig({
+	devToolbar: { enabled: false },
 	site: "https://bluearchitect.github.io/",
 	base: "/",
 	trailingSlash: "always",
@@ -154,6 +155,10 @@ export default defineConfig({
 		],
 	},
 	vite: {
+		cacheDir: process.env.npm_lifecycle_event === "studio" ? "node_modules/.vite-studio" : undefined,
+		plugins: process.env.npm_lifecycle_event === "studio"
+			? [(await import("./scripts/archive/studio.mjs")).studio()]
+			: [],
 		build: {
 			rollupOptions: {
 				onwarn(warning, warn) {

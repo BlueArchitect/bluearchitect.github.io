@@ -1,12 +1,13 @@
 ---
 import { siteConfig } from "../config";
 import EntranceDisplay from "./EntranceDisplay.astro";
+import { hall } from "../archive/layout";
 import { url } from "../utils/url-utils";
 import "../styles/intro.css";
 ---
 
 <dialog id="intro-gate" lang="ko" aria-label="블로그 입구" data-pagefind-ignore
-    data-hour="12" data-scene={url("/media/entrance-hall.webp")}>
+    data-hour="12" data-scene={url(hall.image)} style={`--hall-ratio:${hall.width}/${hall.height}`}>
     <div class="entrance-frame">
       <div class="entrance-pan">
         <div class="entrance-room" inert>
@@ -39,10 +40,11 @@ import "../styles/intro.css";
     <div class="entrance-curtain entrance-bottom">
         <div class="entrance-caption">
             <div id="entrance-location" role="status" aria-atomic="true"></div>
-            <p class="entrance-hint">오른쪽 다이얼을 눌러 시간을 바꾸세요. 문을 열면 음악이 시작됩니다.</p>
+            <p class="entrance-hint">액자와 옷장을 둘러보세요. 다이얼로 시간을 바꾸고 문을 열면 음악이 시작됩니다.</p>
         </div>
     </div>
     <button type="button" class="entrance-skip" autofocus>건너뛰기</button>
+    <dialog id="hall-archive" aria-label="현관 기록 보관소" data-swup-ignore></dialog>
 </dialog>
 
 <script>
@@ -75,9 +77,28 @@ import "../styles/intro.css";
             const destination = destinations[turns % destinations.length];
             gate.dataset.hour = destination.hour;
             gate.style.setProperty("--rotation", `${turns * 90}deg`);
-            caption.textContent = `${destination.hour}:00　·　${destination.name}`;
-            hint.textContent = instructions;
+            const english = gate.lang === "en";
+            const name = english && !destination.ready ? "Coming soon" : destination.name;
+            caption.textContent = `${destination.hour}:00　·　${name}`;
+            hint.textContent = english ? "Explore the frames and wardrobe. Turn the dial to change the time. Open the door to play music." : instructions;
         }
+
+        function localize() {
+            const english = document.documentElement.dataset.hallLanguage === "en";
+            gate.lang = english ? "en" : "ko";
+            gate.setAttribute("aria-label", english ? "Entrance" : "블로그 입구");
+            skip.textContent = english ? "Skip" : "건너뛰기";
+            door.setAttribute("aria-label",english ? "Open door" : "문 열기");
+            dial.setAttribute("aria-label",english ? "Change time and destination" : "시간과 목적지 바꾸기");
+            gate.querySelector("#hall-archive")?.setAttribute("aria-label",english ? "Collection" : "현관 기록 보관소");
+            gate.querySelectorAll<HTMLElement>("[data-frame]").forEach(button => {
+                const n = Number(button.dataset.frame);
+                button.setAttribute("aria-label",n < 0 ? (english ? "Open wardrobe" : "옷장 열기") :
+                    (english ? "Frame " : "액자 ") + (n+1) + " · " + (button.dataset.title || (english ? "Empty frame" : "빈 액자")));
+            });
+            updateRoom();
+        }
+        document.addEventListener("hall:language",localize);
 
         function turnDial() {
             if (leaving) return;
@@ -100,7 +121,7 @@ import "../styles/intro.css";
             room.inert = false;
             if (!interacted && !reducedMotion.matches) {
                 idleTimer = window.setInterval(() => {
-                    if (!document.hidden) turnDial();
+                    if (!document.hidden && !gate.querySelector("#hall-archive[open]")) turnDial();
                 }, 5000);
             }
         }
@@ -122,28 +143,29 @@ import "../styles/intro.css";
             }, reducedMotion.matches ? 0 : 1150);
         }
 
-        for (const event of ["pointerdown", "keydown", "click"]) {
-            gate.addEventListener(event, stopIdleTurns, { capture: true, once: true });
-        }
-
-        dial.addEventListener("click", turnDial);
+        dial.addEventListener("click", () => {
+            stopIdleTurns();
+            turnDial();
+        });
         door.addEventListener("click", () => {
             if (leaving) return;
             if (destinations[turns % destinations.length].ready) {
                 finish(true);
             } else {
-                hint.textContent = "아직 만드는 중이에요. 노란색에 맞추면 Home으로 들어갑니다.";
+                hint.textContent = gate.lang==="en" ? "Not ready yet. Turn the dial to yellow for Home." : "아직 만드는 중이에요. 노란색에 맞추면 Home으로 들어갑니다.";
                 dial.focus({ preventScroll: true });
             }
         });
         skip.addEventListener("click", () => finish(false));
         gate.addEventListener("cancel", (event) => {
+            if (event.target !== gate || gate.querySelector("#hall-archive[open]")) return;
             event.preventDefault();
             finish(false);
         });
 
         gate.style.setProperty("--room-image", `url("${gate.dataset.scene}")`);
-        updateRoom();
+        try { document.documentElement.dataset.hallLanguage=localStorage.getItem("hall-language") || "ko"; } catch { /* default Korean */ }
+        localize();
         const title = gate.querySelector<HTMLElement>(".entrance-title")!;
         if (reducedMotion.matches) revealRoom();
         else title.addEventListener("animationend", (event) => {
